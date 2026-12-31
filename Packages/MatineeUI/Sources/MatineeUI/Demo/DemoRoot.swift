@@ -20,7 +20,7 @@ public struct DemoRoot: View {
         PlayerHost(makeEngine: { id in
             guard let (title, episode) = model.library.locate(id) else { throw PlaybackFailure.missing }
             let duration = episode?.file.duration ?? title.files.first?.duration ?? 300
-            return DemoEngine(scene: DemoLibrary.names.firstIndex(of: title.name) ?? 0, duration: duration, failure: fail)
+            return DemoEngine(scene: DemoLibrary.names.firstIndex(of: title.name) ?? 0, duration: duration, failure: fail, ending: ending)
         }, makeSurface: { engine in
             AnyView(DemoScene(index: (engine as? DemoEngine)?.scene ?? 0))
         }, brightness: $brightness, pickSubtitle: { nil }, setLandscape: { _ in }, haptic: { _ in })
@@ -33,9 +33,6 @@ public struct DemoRoot: View {
         value.markWatched = { model.history.markWatched($0, at: Date()) }
         value.markUnwatched = { model.history.markUnwatched($0) }
         value.play = { id, start in
-            if ending, let duration = model.library.locate(id)?.1?.file.duration {
-                model.history.note(id, position: duration - 8, duration: duration, at: Date())
-            }
             model.playing = PlayRequest(id, fromStart: start)
         }
         value.progress = { id, position, duration, end in

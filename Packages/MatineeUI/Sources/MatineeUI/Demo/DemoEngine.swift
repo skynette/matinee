@@ -9,8 +9,10 @@ import SwiftUI
     private var timer: Task<Void, Never>?
     let scene: Int
     private let failure: Bool
+    private let ending: Bool
 
-    init(scene: Int, duration: Double, failure: Bool) {
+    init(scene: Int, duration: Double, failure: Bool, ending: Bool) {
+        self.ending = ending
         self.scene = scene
         self.failure = failure
         snapshot = PlaybackSnapshot(duration: duration)
@@ -21,7 +23,7 @@ import SwiftUI
 
     func load(startAt: Double, autoplay: Bool) {
         if failure { snapshot.state = .failed(.unreadable); return }
-        snapshot.position = startAt
+        snapshot.position = ending ? snapshot.duration - 16 : startAt
         if autoplay { play() } else { pause() }
         timer = Task { [weak self] in
             while !Task.isCancelled {

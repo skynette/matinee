@@ -4,11 +4,16 @@ import SwiftUI
 
 @main
 struct MatineeApp: App {
+    @State private var app = AppModel()
+    private var library: some View {
+        RootView(model: app.model, actions: app.actions, artwork: app.artwork, player: app.player)
+            .task { await app.start() }
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {
                 Color("Ink").ignoresSafeArea()
-                Text(Brand.name).font(.largeTitle.bold())
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("-smoke") {
                     SmokePlayer()
@@ -19,7 +24,9 @@ struct MatineeApp: App {
                              ending: ProcessInfo.processInfo.arguments.contains("-ending"))
                 } else if ProcessInfo.processInfo.arguments.contains("-demo-empty") {
                     DemoRoot(empty: true)
-                }
+                } else { library }
+                #else
+                library
                 #endif
             }
         }
@@ -33,7 +40,7 @@ private struct SmokePlayer: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SmokeSurface(engine: engine)
+            VLCSurface(engine: engine)
                 .ignoresSafeArea()
             Text(String(engine.seconds))
                 .monospacedDigit()
@@ -57,6 +64,18 @@ private struct SmokePlayer: View {
     }
 
     private nonisolated static func copyFixture() async throws -> URL {
+        let directory = try await FixtureFiles.directory()
+        let manager = FileManager.default
+        let files = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        guard let episode = files.first(where: {
+            $0.lastPathComponent.hasPrefix("Night.Harbor.S01E01.") && $0.pathExtension == "mkv"
+        }) else { throw CocoaError(.fileNoSuchFile) }
+        return episode
+    }
+}
+
+enum FixtureFiles {
+    static func directory() async throws -> URL {
         let manager = FileManager.default
         guard let bundle = Bundle.main.url(forResource: "Fixtures", withExtension: nil) else {
             throw CocoaError(.fileNoSuchFile)
@@ -67,44 +86,7 @@ private struct SmokePlayer: View {
         if !manager.fileExists(atPath: directory.path) {
             try manager.copyItem(at: bundle, to: directory)
         }
-        let files = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        guard let episode = files.first(where: {
-            $0.lastPathComponent.hasPrefix("Night.Harbor.S01E01.") && $0.pathExtension == "mkv"
-        }) else { throw CocoaError(.fileNoSuchFile) }
-        return episode
-    }
-}
-
-private struct SmokeSurface: UIViewControllerRepresentable {
-    let engine: VLCEngine
-
-    func makeUIViewController(context: Context) -> SurfaceController {
-        let controller = SurfaceController()
-        controller.engine = engine
-        return controller
-    }
-
-    func updateUIViewController(_ controller: SurfaceController, context: Context) {}
-
-    final class SurfaceController: UIViewController {
-        var engine: VLCEngine?
-
-        override func viewDidLoad() {
-            super.viewDidLoad()
-            view.backgroundColor = .black
-        }
-
-        override func viewDidLayoutSubviews() {
-            super.viewDidLayoutSubviews()
-            if view.window != nil, !view.bounds.isEmpty {
-                engine?.attach(view)
-            }
-        }
-
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            engine?.attach(view)
-        }
+        return directory
     }
 }
 #endif

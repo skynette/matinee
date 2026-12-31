@@ -17,6 +17,7 @@ for test in manifest:
             name += source.suffix
         # Xcode 26 appends an index and UUID to the original XCTAttachment name.
         stem = re.sub(r"_\d+_[0-9a-fA-F-]{36}$", "", Path(name).stem)
+        stem = re.sub(r"[^a-zA-Z0-9 _.-]", "_", stem)[:140]
         name = stem + source.suffix
         destination = directory / name
         if destination == source:

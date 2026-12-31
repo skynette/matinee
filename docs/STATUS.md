@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Task 8 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
+**Now:** Task 9 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
 
 ## Tasks
 
@@ -13,7 +13,8 @@
 | 5. TMDB | Done | b3cc459 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
 | 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
 | 7. Details and Search | In progress | 7b26aeb | 18 Core tests passed. Native review pending. |
-| 8. Player controls | Native checks pending | feat: player controls | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
+| 8. Player controls | Native checks pending | 354073d | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
+| 9. Playback engines | Native checks pending | feat: play with VLCKit and AVPlayer | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
 
 ## Workspace
 
@@ -21,6 +22,8 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Keep fixture progress separate in Application Support. Only clear the test history when launched with -fresh.
 
 - Swift 6.2.0 on Debian failed linking libswiftObservation with GNU ld. Use the signed 6.2.4 patch release, verified twice with the default linker.
 
@@ -48,7 +51,7 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
-Tasks 7 and 8 await simulator screenshots. Run all native tests together after the queue clears.
+Run 52881518862 passed Details, Search and Home. Screenshot upload rejected quoted diagnostic names. Start the demo near the end directly to avoid the finished rule and rotate before tapping Play. Rerun and inspect.
 
 ## Only a real iPhone can confirm
 

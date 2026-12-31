@@ -1,0 +1,108 @@
+import XCTest
+
+final class PlaybackTests: XCTestCase {
+    @MainActor private func launch() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtures", "-fresh"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 20))
+        return app
+    }
+
+    @MainActor private func start(_ app: XCUIApplication) {
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 12))
+    }
+
+    @MainActor private func showControls(_ app: XCUIApplication) {
+        if !app.buttons["Close"].exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.33)).tap()
+        }
+    }
+
+    @MainActor private func seek(_ app: XCUIApplication, seconds: CGFloat) {
+        showControls(app)
+        let bar = app.descendants(matching: .any)["scrubber"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 4))
+        bar.coordinate(withNormalizedOffset: CGVector(dx: seconds / 30, dy: 0.5)).tap()
+    }
+
+    @MainActor func testTrackSelection() {
+        let app = launch()
+        start(app)
+        showControls(app)
+        app.buttons["Pause"].tap()
+        app.buttons["Audio & subtitles"].tap()
+        let japanese = app.buttons["Japanese"]
+        XCTAssertTrue(japanese.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(identifier: "English").count, 2)
+        japanese.tap()
+        XCTAssertTrue(japanese.isSelected)
+        let subtitles = app.buttons.matching(identifier: "English").element(boundBy: 1)
+        subtitles.tap()
+        XCTAssertTrue(subtitles.isSelected)
+        attachScreenshot("fixture-tracks")
+        app.buttons["Done"].tap()
+        seek(app, seconds: 12)
+        app.buttons["Play"].tap()
+        sleep(2)
+        attachScreenshot("fixture-subtitle-two")
+    }
+
+    @MainActor func testNextEpisode() {
+        let app = launch()
+        start(app)
+        seek(app, seconds: 25)
+        XCTAssertTrue(app.buttons["Watch credits"].waitForExistence(timeout: 12))
+        attachScreenshot("fixture-next")
+        let next = app.staticTexts["player.title"]
+        let playing = expectation(for: NSPredicate(format: "label CONTAINS 'S1 E2'"), evaluatedWith: next)
+        wait(for: [playing], timeout: 18)
+    }
+
+    @MainActor func testExternalSubtitle() {
+        let app = launch()
+        app.buttons["Movies"].tap()
+        start(app)
+        showControls(app)
+        app.buttons["Audio & subtitles"].tap()
+        let options = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'English' OR label CONTAINS 'Long.Field' OR label CONTAINS 'Track'"))
+        XCTAssertTrue(options.firstMatch.waitForExistence(timeout: 6))
+        attachScreenshot("external-subtitle")
+    }
+
+    @MainActor func testBrokenReel() {
+        let app = launch()
+        app.tabBars.buttons["Search"].tap()
+        app.buttons["search.Broken Reel"].tap()
+        app.buttons["details.play"].tap()
+        XCTAssertTrue(app.staticTexts["Matinee can't play this file."].waitForExistence(timeout: 12))
+        attachScreenshot("broken")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.staticTexts["details.title"].waitForExistence(timeout: 6))
+    }
+
+    @MainActor func testResumeAfterTermination() {
+        let app = launch()
+        start(app)
+        seek(app, seconds: 12)
+        sleep(6)
+        showControls(app)
+        let time = app.staticTexts["elapsed"]
+        let previous = Int(time.label.suffix(2)) ?? 0
+        XCTAssertGreaterThanOrEqual(previous, 12)
+        app.terminate()
+        app.launchArguments = ["-fixtures"]
+        app.launch()
+        let card = app.buttons["continue.Night Harbor"]
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        attachScreenshot("resume")
+        card.tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 12))
+        sleep(1)
+        showControls(app)
+        let resumed = Int(time.label.suffix(2)) ?? 0
+        XCTAssertLessThanOrEqual(abs(resumed - previous), 9)
+    }
+}

@@ -5,8 +5,10 @@ final class PlayerTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"] + options
         app.launch()
-        app.buttons["Play"].tap()
         XCUIDevice.shared.orientation = .landscapeLeft
+        let play = app.buttons["Play"]
+        if !play.isHittable { app.swipeUp() }
+        play.tap()
         addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         return app
     }
@@ -14,7 +16,8 @@ final class PlayerTests: XCTestCase {
     @MainActor func testControls() {
         let app = openPlayer()
         let close = app.buttons["Close"]
-        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        if !close.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap() }
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "Controls visible on tap")
         attachScreenshot("player-controls")
         XCTAssertTrue(close.waitForNonExistence(timeout: 6))
         attachScreenshot("player-hidden")

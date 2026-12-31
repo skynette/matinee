@@ -358,8 +358,8 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 
 **Files:** `App/Artwork/ArtworkPipeline.swift`, `VLCThumbnailer.swift`, `VLCProbe.swift`, `ImageCache.swift`.
 
-- [ ] **Step 1: Pipeline.** Order: memory, disk, TMDB image, video frame, nothing (`ArtworkView` then draws its gradient). At most two frame grabs at once, visible cards first, cancelled when a card scrolls away, 15-second limit each, paused while a video plays. Disk cache at most 500 MB, oldest used out first. Images are decoded at display size, off the main thread. A frame that is nearly all black is retried once at 50%.
-- [ ] **Step 2: `VLCProbe`** reads lengths in the background, one at a time, and stores them on the file.
+- [x] **Step 1: Pipeline.** Order: memory, disk, TMDB image, video frame, nothing (`ArtworkView` then draws its gradient). At most two frame grabs at once, visible cards first, cancelled when a card scrolls away, 15-second limit each, paused while a video plays. Disk cache at most 500 MB, oldest used out first. Images are decoded at display size, off the main thread. A frame that is nearly all black is retried once at 50%.
+- [x] **Step 2: `VLCProbe`** reads lengths in the background, one at a time, and stores them on the file.
 - [ ] **Step 3: UI test** `-fixtures` without a key: Home shows frames from the clips. Screenshot, look, fix.
 - [ ] **Step 4: Commit** `feat: artwork from TMDB and video frames`.
 

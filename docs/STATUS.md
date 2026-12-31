@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Task 10 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
+**Now:** Task 11 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
 
 ## Tasks
 
@@ -15,7 +15,8 @@
 | 7. Details and Search | In progress | 7b26aeb | 18 Core tests passed. Native review pending. |
 | 8. Player controls | Native checks pending | 354073d | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
 | 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
-| 10. Folders and Photos | Native checks pending | feat: watch from folders and Photos without copying | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
+| 10. Folders and Photos | Native checks pending | 1d01beb | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
+| 11. Video artwork | Native checks pending | feat: artwork from TMDB and video frames | Added a UI check for both red and green fixture bars on Home without a key. |
 
 ## Workspace
 
@@ -23,6 +24,8 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Fetch visible artwork lazily. Keep cache eviction off the main actor and use at most two frame requests. Recheck frames after closing the player.
 
 - Hold a lease on the selected folder while scanning, downloading or playing. Handle limited Photos by rescanning the authorised subset. Return to booting after package restore because pre-boot increased cache time.
 

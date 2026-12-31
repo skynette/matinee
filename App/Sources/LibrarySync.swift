@@ -24,7 +24,7 @@ extension AppModel {
         #endif
         photos.changed = { [weak self] in Task { await self?.rescan() } }
         model.sources = sources.map { .init(id: $0.id, name: $0.name, count: 0, state: .scanning) }
-        if !files.isEmpty { model.library = await Self.build(files, info) }
+        if !files.isEmpty { await publish(files, refreshImages: true) }
         await rescan()
         if let warning { model.notice = .message(warning) }
     }
@@ -44,6 +44,7 @@ extension AppModel {
     }
 
     private func scanSources() async {
+        scanLengths?.cancel()
         model.notice = nil
         var incoming: [MediaFile] = []
         var unavailable = Set<SourceID>()
@@ -78,7 +79,7 @@ extension AppModel {
                         guard let self else { return }
                         partialFiles.append(contentsOf: batch.filter { !known.contains($0.id) })
                         if !partialFiles.isEmpty, partialFiles.count <= 50 || partialFiles.count.isMultiple(of: 500) {
-                            model.library = await Self.build(files + partialFiles, info)
+                            await publish(files + partialFiles)
                         }
                     }.scan()
                 }
@@ -103,9 +104,10 @@ extension AppModel {
         files = ScanDiff.merge(old: files, new: incoming, unavailable: unavailable)
         partialFiles = []
         model.sources = summaries
-        model.library = await Self.build(files, info)
+        await publish(files, refreshImages: true)
         await persistSources()
         await enrich()
+        probeLengths()
     }
 
     func persistSources() async {

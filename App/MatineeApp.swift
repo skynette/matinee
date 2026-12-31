@@ -15,6 +15,12 @@ struct MatineeApp: App {
                 loaded = true
                 await app.loadLibrary()
             }
+            .onChange(of: app.model.playing) { _, request in
+                Task {
+                    await app.artwork.setPaused(request != nil)
+                    if request == nil { app.model.artworkRevision += 1 }
+                }
+            }
             .onChange(of: phase) { _, value in
                 if value == .background { background = Date() }
                 if value == .active, let start = background {

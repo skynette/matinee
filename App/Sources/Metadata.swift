@@ -21,10 +21,10 @@ extension AppModel {
                 guard let self, !Task.isCancelled else { return }
                 info[id] = metadata
                 changes += 1
-                if changes.isMultiple(of: 20) { model.library = await Self.build(files, info) }
+                if changes.isMultiple(of: 20) { await publish(files, refreshImages: true) }
             }
             guard let self, !Task.isCancelled else { return }
-            if changes > 0 { model.library = await Self.build(files, info) }
+            if changes > 0 { await publish(files, refreshImages: true) }
             if await titleStore.badKey { model.keyCheck = .badKey }
             if await titleStore.cacheWriteFailed {
                 model.notice = .message("Couldn’t save descriptions. Check free space and try again.")

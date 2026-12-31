@@ -4,14 +4,12 @@ import SwiftUI
 import UIKit
 import os
 
-struct LocalArtwork: ArtworkProviding {
-    func image(for request: ArtworkRequest) async -> Image? { nil }
-}
-
 @MainActor final class AppModel {
     let model = LibraryModel()
     let store: JSONStore
-    let artwork = LocalArtwork()
+    let artwork = ArtworkPipeline()
+    var generation = 0
+    var scanLengths: Task<Void, Never>?
     let picker = FolderPicker()
     let photos = PhotosSource()
     var sources = [SavedSource]()
@@ -41,6 +39,14 @@ struct LocalArtwork: ArtworkProviding {
     var actions: LibraryActions {
         var result = LibraryActions()
         configureSources(&result)
+        result.clearImages = { [self] in
+            Task {
+                do {
+                    try await artwork.clear()
+                    model.artworkRevision += 1
+                } catch { model.notice = .message("Couldn’t clear the cache. Try again.") }
+            }
+        }
         result.play = { [self] id, start in
             if let (title, episode) = model.library.locate(id),
                let file = episode?.file ?? title.files.first, file.availability == .sourceMissing {
@@ -91,6 +97,7 @@ struct LocalArtwork: ArtworkProviding {
         guard let (title, episode) = model.library.locate(id),
               let file = episode?.file ?? title.files.first else { throw PlaybackFailure.missing }
         let settings = languages[title.id] ?? model.settings
+        let image = await artwork.cachedCover(for: title.id)
         let label = title.name + (episode.map { " · " + $0.code } ?? "")
         defer { model.download = nil }
         let progress: @MainActor @Sendable (Double) -> Void = { [weak self] value in
@@ -99,7 +106,7 @@ struct LocalArtwork: ArtworkProviding {
         if file.origin == .photos {
             let item = try await photos.playerItem(file.relativePath, progress: progress)
             let engine = SystemEngine(item: item, settings: settings)
-            engine.audioSession = try AudioSession(engine: engine, title: label, image: nil)
+            engine.audioSession = try AudioSession(engine: engine, title: label, image: image)
             engine.subtitleError = { [weak self] in self?.model.notice = .message("Choose a video in Files to add a subtitle file.") }
             return engine
         }
@@ -109,7 +116,7 @@ struct LocalArtwork: ArtworkProviding {
         try await CloudDownload.prepare(file, at: url, progress: progress)
         try Task.checkCancellation()
         let engine = VLCEngine()
-        engine.audioSession = try AudioSession(engine: engine, title: label, image: nil)
+        engine.audioSession = try AudioSession(engine: engine, title: label, image: image)
         engine.configure(url: url, subtitles: file.subtitlePaths.map { folder.appending(path: $0) },
                          settings: settings, release: { withExtendedLifetime(lease) {} })
         engine.subtitleError = { [weak self] in self?.model.notice = .message("Couldn't load subtitles. Choose another file.") }

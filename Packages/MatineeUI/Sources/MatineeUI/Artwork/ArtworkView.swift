@@ -9,7 +9,16 @@ public enum ArtworkRequest: Hashable, Sendable {
     case poster(TitleID), backdrop(TitleID), still(VideoID)
 }
 
+extension EnvironmentValues {
+    @Entry var artworkRevision = 0
+}
+
 struct ArtworkView: View {
+    private struct LoadID: Hashable {
+        let request: ArtworkRequest
+        let revision: Int
+    }
+    @Environment(\.artworkRevision) private var revision
     let title: Title
     let request: ArtworkRequest
     let provider: any ArtworkProviding
@@ -46,7 +55,7 @@ struct ArtworkView: View {
                 }
             }
         }
-        .task(id: request) {
+        .task(id: LoadID(request: request, revision: revision)) {
             let next = await provider.image(for: request)
             if !Task.isCancelled {
                 withAnimation(reduced ? Motion.fade : .easeIn(duration: 0.25)) { image = next }

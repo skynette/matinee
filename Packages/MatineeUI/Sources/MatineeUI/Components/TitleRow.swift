@@ -53,7 +53,7 @@ struct TitleRow: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(row.id).font(TypeScale.heading).accessibilityAddTraits(.isHeader).padding(.leading, 16)
             ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 10) {
+                LazyHStack(alignment: .top, spacing: 10) {
                     if case .continueWatching(let items) = row {
                         ForEach(items) { item in
                             Button { actions.play(item.video, false) } label: {

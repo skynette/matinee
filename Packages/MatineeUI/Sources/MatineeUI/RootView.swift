@@ -41,6 +41,7 @@ public struct RootView: View {
                 }
             }
         }
+        .environment(\.artworkRevision, model.artworkRevision)
         .playerCover(presented: Binding(get: { model.playing != nil }, set: { if !$0 { model.playing = nil } })) {
             if let request = model.playing {
                 PlayerContainer(library: model, actions: actions, host: player, request: request).id(request.id)

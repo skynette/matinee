@@ -12,6 +12,10 @@ struct MatineeApp: App {
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("-smoke") {
                     SmokePlayer()
+                } else if ProcessInfo.processInfo.arguments.contains("-demo") {
+                    DemoRoot()
+                } else if ProcessInfo.processInfo.arguments.contains("-demo-empty") {
+                    DemoRoot(empty: true)
                 }
                 #endif
             }

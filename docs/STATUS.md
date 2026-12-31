@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Tasks 1–5 implemented on feat/v1. Next is Task 6. Check the latest Actions run for this branch.
+**Now:** Tasks 1–5 implemented on feat/v1. Task 6 is in progress. Check the latest Actions run for this branch.
 
 ## Tasks
 
@@ -10,7 +10,7 @@
 | 2. Filename parser | Done | 927b07b | 4 Swift tests passed including 17 filename cases and 7 safety cases. |
 | 3. Library and subtitles | Done | 276be19 | 8 tests passed. 5,000-file grouping took 0.252 s on Linux after compiling season expressions once. |
 | 4. Progress, storage and home feed | Done | eabeb4d | 12 tests passed including fresh-store reads and corrupt backup recovery. |
-| 5. TMDB | Done | see git log for Task 5 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
+| 5. TMDB | Done | b3cc459 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
 
 ## Workspace
 
@@ -37,9 +37,10 @@
 
 ## Preview limits found
 
-DemoRoot is scheduled for Task 6.
+This machine lacks the managed SwiftUI preview compiler volume and exposes only SSH. Use the same DemoRoot in simulator tests for small and large iPhones. Live preview remains unverified.
 
 ## Known problems
+ \nTask 6 in progress. Home and Welcome under simulator review. Details, tabs and playback arrive in later tasks.
 
 None outstanding for Task 1.
 

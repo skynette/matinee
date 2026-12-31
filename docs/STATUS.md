@@ -66,6 +66,8 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
+Run 52906132592 passed Core. Swift 6 rejected a transfer of AVAsset from a Photos completion handler. Transfer a single immutable input to the frame actor. The callback never uses it again.
+
 Run 52903397452 timed out on the first six simulator launches while acquiring background assertions. Wait for simulator boot after resolving dependencies and use the booted device for the suite. Preserve VoiceOver controls when checking elapsed time after termination. Keep ordinary auto-hide coverage in PlayerTests. Use sendable Photos callbacks to isolate background deliveries from the main actor and the frame request actor.
 
 Run 52900477169 confirmed the MKV subtitle on continuous playback and a skipped cue on direct seek. The cue starts at 10 s and precedes the 10.417 s keyframe. Read indexed UTF-8 cues that span the last video keyframe and finish them at their own end time. Leave other subtitle rendering with the player. Core now passes 25 tests, including the original file and broken MKV. The attached subtitle selection needs asynchronous verification. Wait for the missing-file screen to finish closing before checking Home. Recheck offscreen contrast and Dynamic Type using stable stacks and native scroll visibility.

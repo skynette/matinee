@@ -6,6 +6,13 @@ import os
 /// One request per visible clip. Prefer a local time-based frame and avoid
 /// downloading the full video just to populate a library card.
 actor PhotoFrame {
+    // PhotoKit delivers an AVAsset on its own queue. The callback transfers
+    // this immutable pair once. Only the frame actor ever reads the video.
+    private struct FrameInput: @unchecked Sendable {
+        let video: AVAsset?
+        let asset: PHAsset
+    }
+
     private var pending: CheckedContinuation<CGImage?, Never>?
     private var request: PHImageRequestID?
     private var worker: Task<Void, Never>?
@@ -24,15 +31,17 @@ actor PhotoFrame {
                 let options = PHVideoRequestOptions()
                 options.isNetworkAccessAllowed = false
                 request = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { @Sendable video, _, _ in
-                    Task { await self.extract(video, asset: asset, width: width) }
+                    let input = FrameInput(video: video, asset: asset)
+                    Task { await self.extract(input, width: width) }
                 }
             }
         } onCancel: { Task { await self.finish(nil) } }
     }
 
-    private func extract(_ video: AVAsset?, asset: PHAsset, width: Int) {
+    private func extract(_ input: FrameInput, width: Int) {
         guard pending != nil else { return }
-        if let video {
+        let asset = input.asset
+        if let video = input.video {
             worker = Task {
                 let generator = AVAssetImageGenerator(asset: video)
                 generator.appliesPreferredTrackTransform = true

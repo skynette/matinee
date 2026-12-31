@@ -66,6 +66,8 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
+Run 52888485070 passed 24 Core tests. The app compiler required nonisolated AVKit delegate callbacks. Marshal state changes to the main actor and ignore callbacks after close.
+
 Run 52884845037 passed 13 of 20 simulator tests. Reviewed all 21 screenshots and the crash reports. The lock-screen artwork request ran off the main actor and tripped a queue assertion. Use a sendable image provider. The artwork screenshot showed an overcropped frame and the Search hierarchy showed oversized images catching neighbours’ touches. Constrain hit regions and use a wide hero frame. Recheck fixture playback and the new access tests.
 
 Run 52884548928 found NSMetadataItem(url:) unavailable on iOS. Use NSMetadataQuery for iCloud progress. Run 52883355499 stopped at a Swift optional audio property. Use optional chaining for VLCAudio. Run 52881518862 passed Details, Search and Home. Screenshot upload rejected quoted diagnostic names. Start the demo near the end directly to avoid the finished rule and rotate before tapping Play. Rerun and inspect.

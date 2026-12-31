@@ -169,15 +169,22 @@ import os
         }
     }
     func startPictureInPicture() { pip?.startPictureInPicture() }
-    func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
-        snapshot.inPictureInPicture = true
+    private nonisolated func reportPictureInPicture(_ active: Bool) {
+        Task { @MainActor [weak self] in
+            guard let self, !closed else { return }
+            snapshot.inPictureInPicture = active
+        }
     }
-    func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
-        snapshot.inPictureInPicture = false
+
+    nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
+        reportPictureInPicture(true)
     }
-    func pictureInPictureController(_ controller: AVPictureInPictureController,
-                                    failedToStartPictureInPictureWithError error: Error) {
-        snapshot.inPictureInPicture = false
+    nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
+        reportPictureInPicture(false)
+    }
+    nonisolated func pictureInPictureController(_ controller: AVPictureInPictureController,
+                                                failedToStartPictureInPictureWithError error: Error) {
+        reportPictureInPicture(false)
         Logger().notice("Unable to start Picture in Picture")
     }
     func close() {

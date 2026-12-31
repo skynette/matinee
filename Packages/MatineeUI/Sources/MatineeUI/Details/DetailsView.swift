@@ -13,6 +13,7 @@ struct DetailsView: View {
     let artwork: any ArtworkProviding
     @State private var season: Int?
     @State private var expanded = false
+    @Environment(\.dynamicTypeSize) private var type
     @ReducedMotion private var reduced: Bool
 
     private func label(_ action: PlayAction) -> String {
@@ -49,7 +50,8 @@ struct DetailsView: View {
                     }
                     if let overview = title.overview, !overview.isEmpty {
                         Button { withAnimation(reduced ? Motion.fade : Motion.spring) { expanded.toggle() } } label: {
-                            Text(overview).font(TypeScale.body).lineLimit(expanded ? nil : 3)
+                            Text(overview).font(TypeScale.body).lineLimit(expanded || type > .large ? nil : 3)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .multilineTextAlignment(.leading).frame(minHeight: 44)
                         }.buttonStyle(.plain).accessibilityHint(expanded ? "Collapse description" : "Expand description")
                     }
@@ -65,7 +67,7 @@ struct DetailsView: View {
                     }
                 }.padding(.horizontal, 16).padding(.bottom, 32)
             }
-        }.ignoresSafeArea(edges: .top).background(Color.ink)
+        }.clipped().ignoresSafeArea(edges: .top).background(Color.ink)
         #if os(iOS)
         .toolbarBackground(.hidden, for: .navigationBar)
         #endif

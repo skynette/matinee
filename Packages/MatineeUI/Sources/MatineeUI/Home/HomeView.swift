@@ -27,6 +27,7 @@ struct HomeView: View {
                         } details: { select(DetailTarget(id: title.id, row: "hero")) }
                         .matchedTransitionSource(id: DetailTarget(id: title.id, row: "hero"), in: namespace)
                         .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared || reduced ? 0 : 12)
                         .animation(reduced ? Motion.fade : .easeOut(duration: 0.35), value: appeared)
                     } else {
                         Color.clear.frame(height: geo.safeAreaInsets.top + 60)
@@ -45,7 +46,7 @@ struct HomeView: View {
             }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 32 } action: { _, next in scrolled = next }
             .refreshable { await actions.rescan() }
-            .ignoresSafeArea(edges: .top)
+            .clipped().ignoresSafeArea(edges: .top)
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
                     Beam().frame(width: 32, height: 28)

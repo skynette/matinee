@@ -125,7 +125,9 @@ struct PlayerView: View {
 
     private func icon(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+            Image(systemName: symbol).foregroundStyle(Color.paper)
+                .frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+                .background(Color.ink.opacity(0.82), in: Circle())
         }.accessibilityLabel(name)
     }
 
@@ -141,7 +143,9 @@ struct PlayerView: View {
                 HStack {
                     icon("xmark", "Close", close)
                     Text(title.name + (episode.map { " · " + $0.code } ?? ""))
-                        .font(TypeScale.card).lineLimit(1).accessibilityIdentifier("player.title")
+                        .font(TypeScale.card).fixedSize(horizontal: false, vertical: true)
+                        .padding(6).background(Color.ink, in: RoundedRectangle(cornerRadius: 8))
+                        .accessibilityIdentifier("player.title")
                     Spacer()
                     if model.snapshot.canPictureInPicture {
                         icon("pip.enter", "Picture in Picture") { model.engine.startPictureInPicture() }
@@ -152,8 +156,9 @@ struct PlayerView: View {
                     icon("gobackward.10", "Back 10 seconds") { model.skip(-10) }
                     let playing = model.snapshot.state == .playing
                     icon(playing ? "pause.fill" : "play.fill", playing ? "Pause" : "Play") { model.togglePlayback() }
+                        .accessibilityIdentifier(playing ? "Pause" : "player.play")
                     icon("goforward.10", "Forward 10 seconds") { model.skip(10) }
-                }.font(.largeTitle).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                }.font(.largeTitle)
                 Spacer()
                 VStack(spacing: 0) {
                     Scrubber(model: model)
@@ -173,6 +178,7 @@ struct PlayerView: View {
                             }.accessibilityLabel("Next episode")
                         }
                     }.font(TypeScale.card).labelStyle(PlayerLabelStyle(compact: type.isAccessibilitySize))
+                    .background(Color.ink, in: RoundedRectangle(cornerRadius: 12))
                 }.transition(transition(1))
             }.padding(.horizontal, 16)
         }

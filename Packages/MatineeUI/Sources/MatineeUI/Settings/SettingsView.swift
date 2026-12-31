@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var key = ""
     @State private var replacing = false
     @State private var checking = false
+    @State private var needsKey = false
+    @Environment(\.dynamicTypeSize) private var type
 
     private func binding<T>(_ path: WritableKeyPath<AppSettings, T>) -> Binding<T> {
         Binding(get: { model.settings[keyPath: path] }, set: { value in
@@ -40,7 +42,7 @@ struct SettingsView: View {
                 Toggle("Auto-play next", isOn: binding(\.autoPlayNext)).tint(.amber)
                 language("Subtitle language", path: \.subtitleLanguage, fallback: "Off")
                 language("Audio language", path: \.audioLanguage, fallback: "Original")
-                Picker("Subtitle size", selection: binding(\.subtitleScale)) {
+                preference("Subtitle size", path: \.subtitleScale) {
                     Text("Small").tag(Float(0.8))
                     Text("Medium").tag(Float(1))
                     Text("Large").tag(Float(1.4))
@@ -59,18 +61,21 @@ struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         #endif
                     Button(checking ? "Checking…" : "Check") {
+                        needsKey = key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        guard !needsKey else { return }
                         checking = true
                         Task {
                             let result = await actions.checkTMDBKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
                             checking = false
                             if result == .valid { key = ""; replacing = false }
                         }
-                    }.disabled(key.isEmpty || checking)
+                    }.disabled(checking)
+                    if needsKey { Text("Enter a key or read access token first.").foregroundStyle(Color.danger) }
                     if replacing { Button("Cancel") { replacing = false; key = "" } }
                 }
                 if model.keyCheck == .badKey { Text("TMDB didn't accept this key").foregroundStyle(Color.danger) }
                 if model.keyCheck == .offline { Text("Couldn’t check the key. Try again when online.") }
-            } header: { Text("TMDB") } footer: {
+            } header: { Text("TMDB").font(.headline) } footer: {
                 Text("Optional. Only titles and years are sent to find posters and descriptions.")
             }.listRowBackground(Color.surface)
             Section {
@@ -87,8 +92,21 @@ struct SettingsView: View {
         } message: { _ in Text("Your videos stay where they are.") }
     }
 
+    private func preference<Value: Hashable, Options: View>(
+        _ label: String, path: WritableKeyPath<AppSettings, Value>,
+        @ViewBuilder options: () -> Options
+    ) -> some View {
+        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
+            Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
+            if !type.isAccessibilitySize { Spacer() }
+            Picker(label, selection: binding(path)) { options() }
+                .pickerStyle(.menu).labelsHidden().accessibilityLabel(label)
+        }
+    }
+
     private func language(_ label: String, path: WritableKeyPath<AppSettings, String>, fallback: String) -> some View {
-        Picker(label, selection: binding(path)) {
+        preference(label, path: path) {
             Text(fallback).tag("")
             ForEach(Locale.LanguageCode.isoLanguageCodes.map(\.identifier).sorted(), id: \.self) { code in
                 Text(Locale.current.localizedString(forLanguageCode: code) ?? code).tag(code)

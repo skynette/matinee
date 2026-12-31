@@ -83,10 +83,16 @@ struct PlayerContainer: View {
         .onChange(of: model?.snapshot.portrait) { _, portrait in
             if let portrait { host.setLandscape(!portrait) }
         }
+        .task(id: model != nil) {
+            guard let model else { return }
+            // The initial geometry request can precede the full screen presentation.
+            do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
+            if library.playing?.id == request.id { host.setLandscape(!model.snapshot.portrait) }
+        }
         .onDisappear {
             model?.close()
             if let initialBrightness { host.brightness.wrappedValue = initialBrightness }
-            host.setLandscape(false)
+            if library.playing == nil { host.setLandscape(false) }
         }
     }
 

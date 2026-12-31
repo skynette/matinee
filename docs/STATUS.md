@@ -15,10 +15,10 @@
 | 7. Details and Search | Native checks passed | 7b26aeb | 18 Core tests. Run 52884845037 passed all three Details and Search tests. |
 | 8. Player controls | Native checks passed | 354073d | 20 Core tests. Reviewed landscape player, hidden controls, tracks, next episode and failure in 52884845037. |
 | 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
-| 10. Folders and Photos | Native checks pending | 1d01beb | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
-| 11. Video artwork | Native checks pending | d828bde | Added a UI check for both red and green fixture bars on Home without a key. |
+| 10. Folders and Photos | Done | 1d01beb | ScanDiff and native reconnect, empty folder, deleted file and relaunch passed on 52890550556. |
+| 11. Video artwork | Done | d828bde | Reviewed the frame from local-artwork in 52890550556. Both colour checks passed. |
 | 12. Settings and About | Done | a330ab2, 5e6e9ce | Keychain, controls, notices and source removal. Run 52884845037 rendered the 1024 px icon with CoreGraphics. Checked the original, a 60 px thumbnail and the Settings, About and source removal screenshots. Both Settings tests passed. |
-| 13. PiP and final review | In progress | feat/v1 | 24 Core tests passed. Added two PiP paths, five accessibility audits with Reduce Motion, empty folder and vanished file tests. |
+| 13. PiP and final review | In progress | e5e69ae, 91902cb, 96c84f1 | 24 Core tests passed. Added two PiP paths, five accessibility audits with Reduce Motion, empty folder and vanished file tests. |
 
 ## Workspace
 
@@ -65,6 +65,10 @@
 This machine lacks the managed SwiftUI preview compiler volume and exposes only SSH. Use the same DemoRoot in simulator tests for small and large iPhones. Live preview remains unverified.
 
 ## Known problems
+
+Run 52890550556 reached the simulator and passed 20 of 23 tests. Verified real playback, the corrupt file alert, external English subtitle, Japanese and subtitle checkmarks, resume after termination and episode advancement in the recording. The next episode title hid during rotation. Reveal controls to check the second episode and distinguish the player Play control from Home. Address contrast, clipping and scaling reported by the five audits. Retest and inspect the actual subtitles.
+
+## Earlier diagnostics
 
 Run 52890074204 compiled the AVKit path. Make the nested drawable callback references explicit for Swift 6.
 

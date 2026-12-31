@@ -42,8 +42,8 @@ struct Chip: View {
         Button(action: action) {
             Text(name).font(TypeScale.card).padding(.vertical, 8).padding(.horizontal, 16)
                 .foregroundStyle(selected ? Color.ink : .paper)
-                .background(selected ? Color.paper : .black.opacity(0.42), in: Capsule())
-                .overlay(Capsule().stroke(Color.paper.opacity(0.4), lineWidth: 1))
+                .background(selected ? Color.paper : .raised, in: Capsule())
+                .overlay(Capsule().stroke(Color.soft, lineWidth: 1))
                 .frame(minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(CardPress()).accessibilityAddTraits(selected ? .isSelected : [])
     }

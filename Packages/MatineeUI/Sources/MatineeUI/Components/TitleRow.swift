@@ -95,6 +95,8 @@ struct PosterLink: View {
                 .contentShape(Rectangle())
                 .matchedTransitionSource(id: route, in: namespace)
         }.buttonStyle(CardPress())
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
             .accessibilityLabel(title.name)
             .accessibilityIdentifier("\(row).\(title.name)")
             .contextMenu {

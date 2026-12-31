@@ -48,9 +48,11 @@ struct ArtworkView: View {
                     ZStack(alignment: .bottomLeading) {
                         LinearGradient(colors: [.clear, .clear, .black.opacity(0.92)],
                                        startPoint: .top, endPoint: .bottom)
-                        Text(title.name).font(.headline.weight(.heavy)).lineLimit(3)
-                            .multilineTextAlignment(.leading).padding(10)
+                        Text(title.name).font(TypeScale.card.weight(.heavy))
+                            .multilineTextAlignment(.leading).lineLimit(3)
+                            .foregroundStyle(Color.paper).padding(8)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.surface)
                     }
                 }
             }

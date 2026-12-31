@@ -349,7 +349,7 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 - [x] **Step 2: `FolderSource`.** §3 rules. Walks the folder off the main thread with a `FileManager` enumerator, skips packages, reports in batches of 50 so Home fills as it scans, recognises iCloud placeholders through `ubiquitousItemDownloadingStatus`. A stale bookmark is renewed when it still resolves. Picking a folder already covered by another source shows "That folder is already here." instead of listing everything twice.
 - [x] **Step 3: `PhotosSource`.** Read access, limited access handled, updates through `PHPhotoLibraryChangeObserver`, network access allowed for iCloud videos.
 - [x] **Step 4: `AppModel`** wires sources, store, TMDB and engines into `LibraryModel`, `LibraryActions` and `PlayerHost`. The cached library shows at once on launch; rescanning happens behind it, and again on returning to the foreground after more than 60 seconds.
-- [ ] **Step 5: Reconnect test.** Launch argument `-fixtures-missing` makes the fixture folder fail to resolve after a first good scan. Assert the titles remain, the notice from §9 shows, and progress is unchanged after reconnecting.
+- [x] **Step 5: Reconnect test.** Launch argument `-fixtures-missing` makes the fixture folder fail to resolve after a first good scan. Assert the titles remain, the notice from §9 shows, and progress is unchanged after reconnecting.
 - [x] **Step 6: Commit** `feat: watch from folders and Photos without copying`.
 
 ---
@@ -360,7 +360,7 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 
 - [x] **Step 1: Pipeline.** Order: memory, disk, TMDB image, video frame, nothing (`ArtworkView` then draws its gradient). At most two frame grabs at once, visible cards first, cancelled when a card scrolls away, 15-second limit each, paused while a video plays. Disk cache at most 500 MB, oldest used out first. Images are decoded at display size, off the main thread. A frame that is nearly all black is retried once at 50%.
 - [x] **Step 2: `VLCProbe`** reads lengths in the background, one at a time, and stores them on the file.
-- [ ] **Step 3: UI test** `-fixtures` without a key: Home shows frames from the clips. Screenshot, look, fix.
+- [x] **Step 3: UI test** `-fixtures` without a key: Home shows frames from the clips. Screenshot, look, fix.
 - [x] **Step 4: Commit** `feat: artwork from TMDB and video frames`.
 
 ---
@@ -378,7 +378,7 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 
 ### Task 13: Picture in Picture, access, and the final pass
 
-- [ ] **Step 1: Picture in Picture** for both engines, following the sample in `docs/reference/vlckit/`. The button hides when it is not available. The simulator may not support it; if so, list it under "Only a real iPhone can confirm".
+- [x] **Step 1: Picture in Picture** for both engines, following the sample in `docs/reference/vlckit/`. The button hides when it is not available. The simulator may not support it; if so, list it under "Only a real iPhone can confirm".
 - [ ] **Step 2: Access pass.** Run `app.performAccessibilityAudit()` in the UI tests for Home, Details, Search, Settings and Player, and fix what it finds. Test Reduce Motion through a launch argument.
 - [x] **Step 3: Every row of the §9 table** has either a test or a line in `docs/STATUS.md` saying why it needs a real iPhone.
 - [ ] **Step 4: Fresh review.** Reread `docs/spec.md` from the top against the running screenshots, section by section. List every gap, then close them. Then review the whole diff for races around the player closing, unbalanced security-scope calls, main-thread file work and swallowed errors.

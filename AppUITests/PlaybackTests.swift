@@ -45,7 +45,8 @@ final class PlaybackTests: XCTestCase {
         attachScreenshot("fixture-tracks")
         app.buttons["Done"].tap()
         seek(app, seconds: 12)
-        app.buttons["Play"].tap()
+        app.buttons["player.play"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         sleep(2)
         attachScreenshot("fixture-subtitle-two")
     }
@@ -56,9 +57,14 @@ final class PlaybackTests: XCTestCase {
         seek(app, seconds: 25)
         XCTAssertTrue(app.buttons["Watch credits"].waitForExistence(timeout: 12))
         attachScreenshot("fixture-next")
+        XCTAssertTrue(app.buttons["Watch credits"].waitForNonExistence(timeout: 12))
+        sleep(2)
+        showControls(app)
         let next = app.staticTexts["player.title"]
-        let playing = expectation(for: NSPredicate(format: "label CONTAINS 'S1 E2'"), evaluatedWith: next)
-        wait(for: [playing], timeout: 18)
+        XCTAssertTrue(next.waitForExistence(timeout: 6))
+        XCTAssertTrue(next.label.contains("S1 E2"), next.label)
+        XCTAssertTrue(app.buttons["Pause"].exists)
+        attachScreenshot("fixture-episode-two")
     }
 
     @MainActor func testExternalSubtitle() {

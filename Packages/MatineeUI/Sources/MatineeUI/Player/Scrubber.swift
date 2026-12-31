@@ -37,5 +37,7 @@ struct Scrubber: View {
                 }
             Text("−" + clock(duration - model.position))
         }.font(TypeScale.small.monospacedDigit())
+            .padding(.horizontal, 8)
+            .background(Color.ink, in: RoundedRectangle(cornerRadius: 10))
     }
 }

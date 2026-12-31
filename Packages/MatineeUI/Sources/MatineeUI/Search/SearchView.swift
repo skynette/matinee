@@ -23,7 +23,7 @@ struct SearchView: View {
                     }
                 }.padding(.horizontal, 16)
             }
-        }.background(Color.ink).navigationTitle("Search")
-            .searchable(text: $query, prompt: "Titles and episodes")
+        }.clipped().background(Color.ink).navigationTitle("Search")
+            .searchable(text: $query, prompt: Text("Search").foregroundColor(.soft))
     }
 }

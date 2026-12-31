@@ -36,7 +36,7 @@ struct EpisodeRow: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(episode.numbers.lowerBound). \(episode.title ?? episode.code)").font(TypeScale.card)
                         if let duration = episode.file.duration {
-                            Text("\(Int(ceil(duration/60))) min").font(TypeScale.small).foregroundStyle(Color.soft)
+                            Text("\(Int(ceil(duration/60))) min").font(TypeScale.small).foregroundStyle(Color.paper).background(Color.ink)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     if watched {
@@ -44,7 +44,8 @@ struct EpisodeRow: View {
                     }
                 }
                 if let overview = episode.overview {
-                    Text(overview).font(TypeScale.body).foregroundStyle(Color.soft).lineLimit(2)
+                    Text(overview).font(TypeScale.body).foregroundStyle(Color.paper).lineLimit(type > .large ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }.multilineTextAlignment(.leading).contentShape(Rectangle())
         }

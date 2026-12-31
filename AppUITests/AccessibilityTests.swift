@@ -18,6 +18,11 @@ final class AccessibilityTests: XCTestCase {
         pause.tap()
         try app.performAccessibilityAudit()
         app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["details.play"].waitForExistence(timeout: 8))
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.tabBars.buttons["Search"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Search"].tap()
         XCTAssertTrue(app.textFields["search.query"].waitForExistence(timeout: 6))
         try app.performAccessibilityAudit()

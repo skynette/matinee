@@ -19,7 +19,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 28) {
                     if let title = feed.hero {
-                        HeroView(title: title, height: (geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)*0.62,
+                        HeroView(title: title, height: (geo.size.height + geo.safeAreaInsets.top) * 0.62,
                                  artwork: artwork) {
                             if let action = UpNext.action(for: title, history: model.history) {
                                 actions.play(action.video, false)

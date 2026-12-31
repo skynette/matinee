@@ -69,9 +69,10 @@ struct DetailsView: View {
                     }
                 }.padding(.horizontal, 16).padding(.bottom, 32)
             }
-        }.clipped().padding(.bottom, 1).ignoresSafeArea(edges: .top).background(Color.ink)
+        }.ignoresSafeArea(edges: .vertical).background(Color.ink)
         #if os(iOS)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         #endif
     }
 }

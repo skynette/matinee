@@ -66,6 +66,8 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
+Run 52907564195 passed 25 Core tests and 22 of 23 simulator tests. All playback, termination, reconnect, art, Dynamic Type, Search, Player and Settings checks passed. Reviewed all 33 named shots and three contrast issue crops. The only errors were text rectangles under the tab bar on Home and Details. Clipping, lazy stacks and accessibility visibility left those rectangles in the inspector. Size the hero against usable height above the bar, and let Details own the full screen with standard back navigation. Restore all headings and episodes to VoiceOver. Run every audit without exclusions.
+
 Run 52906132592 passed Core. Swift 6 rejected a transfer of AVAsset from a Photos completion handler. Transfer a single immutable input to the frame actor. The callback never uses it again.
 
 Run 52903397452 timed out on the first six simulator launches while acquiring background assertions. Wait for simulator boot after resolving dependencies and use the booted device for the suite. Preserve VoiceOver controls when checking elapsed time after termination. Keep ordinary auto-hide coverage in PlayerTests. Use sendable Photos callbacks to isolate background deliveries from the main actor and the frame request actor.

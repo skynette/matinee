@@ -226,8 +226,8 @@ public struct TMDBClient: Sendable {
 public actor TitleInfoStore { init(store: JSONStore, now: @Sendable () -> Date); func info(for: [Title], using: TMDBClient?) -> AsyncStream<(TitleID, TitleInfo)> }
 ```
 
-- [ ] **Step 1: Write tests against a fake `HTTPFetching`, then implement.** Assertions: key starting `eyJ` goes in the header and never in the URL; another key goes in `api_key`; the match rules of §7, including refusing a near title and a year two apart; no request contains a file extension or a quality word; never more than 4 requests in flight for 30 titles; 429 with `Retry-After: 1` is tried once more; 401 gives `badKey` and no further requests; a hit 29 days old is reused, 31 days old is fetched again; a miss 4 days old is tried again; clips are never looked up.
-- [ ] **Step 2: Commit** `feat: fetch posters and descriptions from TMDB`.
+- [x] **Step 1: Write tests against a fake `HTTPFetching`, then implement.** Assertions: key starting `eyJ` goes in the header and never in the URL; another key goes in `api_key`; the match rules of §7, including refusing a near title and a year two apart; no request contains a file extension or a quality word; never more than 4 requests in flight for 30 titles; 429 with `Retry-After: 1` is tried once more; 401 gives `badKey` and no further requests; a hit 29 days old is reused, 31 days old is fetched again; a miss 4 days old is tried again; clips are never looked up.
+- [x] **Step 2: Commit** `feat: fetch posters and descriptions from TMDB`.
 
 ---
 

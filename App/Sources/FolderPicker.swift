@@ -24,16 +24,26 @@ import UniformTypeIdentifiers
     }
 }
 
-/// The SwiftUI sheet owns the controller, including swipe-to-dismiss.
-/// No global presenter, pending continuation or guessed animation duration.
+/// Attach a presenter to the requesting screen only for the duration of a pick.
+/// The picker dismisses itself. A SwiftUI sheet binding can be reset before the
+/// picker delegate hands back the URL, so only delegate events finish a request.
 struct DocumentPicker: UIViewControllerRepresentable {
     enum Kind { case folder, subtitle }
     let kind: Kind
     let complete: @MainActor (URL?) -> Void
 
-    @MainActor final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        private var completion: (@MainActor (URL?) -> Void)?
-        init(_ action: @escaping @MainActor (URL?) -> Void) { completion = action }
+    final class Presenter: UIViewController, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
+        var picker: UIDocumentPickerViewController?
+        var completion: (@MainActor (URL?) -> Void)?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let picker else { return }
+            self.picker = nil
+            picker.delegate = self
+            picker.presentationController?.delegate = self
+            present(picker, animated: true)
+        }
 
         private func finish(_ url: URL?) {
             let action = completion
@@ -45,27 +55,28 @@ struct DocumentPicker: UIViewControllerRepresentable {
             finish(urls.first)
         }
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
+        func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { finish(nil) }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(complete) }
-
-    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+    func makeUIViewController(context: Context) -> Presenter {
         let types: [UTType]
         switch kind {
         case .folder: types = [.folder]
         case .subtitle:
             types = VideoFileFilter.subtitleExtensions.compactMap { UTType(filenameExtension: $0) }
         }
-        // Keep folders in place. Imported captions must outlive the picker's access grant.
+        // Keep folders in place. Copy the selected sidecar into our sandbox.
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: kind == .subtitle)
-        picker.delegate = context.coordinator
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-picker-fixtures") {
+        if kind == .subtitle && ProcessInfo.processInfo.arguments.contains("-picker-fixtures") {
             picker.directoryURL = URL.documentsDirectory.appending(path: "Fixtures", directoryHint: .isDirectory)
         }
         #endif
-        return picker
+        let presenter = Presenter()
+        presenter.picker = picker
+        presenter.completion = complete
+        return presenter
     }
 
-    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
+    func updateUIViewController(_ controller: Presenter, context: Context) {}
 }

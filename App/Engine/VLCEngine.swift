@@ -21,6 +21,8 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     private var settings = AppSettings()
     private var choseAudio = false
     private var choseText = false
+    private var importTask: Task<Void, Never>?
+    private var importedNames: [String: String] = [:]
     private(set) var scale: Float = 1
     private var cueRead: Task<Void, Never>?
     private(set) var recoveredCue: MatroskaCue?
@@ -167,7 +169,10 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         let text = player.textTracks
         var value = snapshot
         value.audio = tracks(audio, .audio)
-        value.subtitles = tracks(text, .subtitle)
+        value.subtitles = tracks(text, .subtitle).map { track in
+            guard let name = importedNames[track.id] else { return track }
+            return PlaybackTrack(id: track.id, name: name, language: track.language)
+        }
         value.selectedAudio = audio.first(where: \.isSelected)?.trackId
         value.selectedSubtitle = text.first(where: \.isSelected)?.trackId
         snapshot = value
@@ -221,7 +226,19 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         try MatroskaCue.skipped(in: url, subtitle: index, at: time)
     }
 
-    func setRate(_ value: Float) { player.rate = value; snapshot.rate = player.rate }
+    func setRate(_ value: Float) {
+        snapshot.rate = value
+        player.rate = value
+    }
+
+    nonisolated func mediaPlayerRateChanged(_ rate: Float) {
+        // The synchronous getter can still return the previous rate after a change.
+        Task { @MainActor [weak self] in
+            guard let self, !closed, rate > 0 else { return }
+            snapshot.rate = rate
+        }
+    }
+
     func selectAudio(_ id: String) {
         choseAudio = true
         player.audioTracks.first { $0.trackId == id }?.isSelectedExclusively = true
@@ -229,6 +246,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         if let track = snapshot.audio.first(where: { $0.id == id }) { selection?(false, track.language ?? track.name) }
     }
     func selectSubtitle(_ id: String?) {
+        importTask?.cancel()
         choseText = true
         cueRead?.cancel()
         recoveredCue = nil
@@ -246,13 +264,37 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         cueRead?.cancel()
         recoveredCue = nil
         choseText = true
-        add(url, enforce: true)
+        importTask?.cancel()
+        let previous = Set(player.textTracks.map(\.trackId))
+        guard add(url, enforce: true) else { return }
+        // Adding a slave queues a request. While paused there may be no clock
+        // callbacks to refresh the list. Confirm the new track and selection.
+        importTask = Task { [weak self] in
+            var requested: String?
+            for _ in 0..<60 {
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                guard let self, !closed, !Task.isCancelled else { return }
+                guard let track = player.textTracks.first(where: { !previous.contains($0.trackId) }) else { continue }
+                importedNames[track.trackId] = url.lastPathComponent
+                if !track.isSelected, requested != track.trackId {
+                    track.isSelectedExclusively = true
+                    requested = track.trackId
+                }
+                refreshTracks()
+                if snapshot.selectedSubtitle == track.trackId { return }
+            }
+            self?.subtitleError?()
+        }
     }
-    private func add(_ url: URL, enforce: Bool) {
-        if player.addPlaybackSlave(url, type: .subtitle, enforce: enforce) != 0 {
+
+    @discardableResult
+    private func add(_ url: URL, enforce: Bool) -> Bool {
+        guard player.addPlaybackSlave(url, type: .subtitle, enforce: enforce) == 0 else {
             Logger().error("Could not attach the selected subtitle")
             subtitleError?()
+            return false
         }
+        return true
     }
     var subtitleError: (() -> Void)?
     func setFill(_ fill: Bool) { player.videoFitMode = fill ? .larger : .smaller }
@@ -266,6 +308,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     func close() {
         guard !closed else { return }
         closed = true
+        importTask?.cancel()
         cueRead?.cancel()
         timeout?.cancel()
         audioSession?.close()

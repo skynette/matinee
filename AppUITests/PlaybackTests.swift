@@ -150,6 +150,8 @@ extension PlaybackTests {
         let elapsed = ProcessInfo.processInfo.systemUptime - startTime
         XCTAssertEqual(Double(after - before) / elapsed, 1.5, accuracy: 0.28)
         app.buttons["Speed"].tap()
+        XCTAssertTrue(app.buttons["rate.1.5"].waitForExistence(timeout: 5))
+        attachScreenshot("speed-measured")
         XCTAssertTrue(app.buttons["rate.1.5"].isSelected)
         app.buttons["rate.1.0"].tap()
         XCTAssertTrue(app.buttons["Speed"].waitForExistence(timeout: 5))

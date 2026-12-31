@@ -9,18 +9,16 @@ struct MatineeApp: App {
     @State private var background: Date?
     @State private var loaded = false
     private var library: some View {
-        @Bindable var picker = app.picker
+        let picker = app.picker
         return RootView(model: app.model, actions: app.actions, artwork: app.artwork, player: app.player)
             .overlay {
-                if picker.request != nil {
+                if let request = picker.request {
                     ProgressView("Opening Files…").padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                }
-            }
-            .sheet(item: $picker.request) { request in
-                DocumentPicker(kind: .folder) { url in
-                    guard picker.request?.id == request.id else { return }
-                    picker.request = nil
-                    if let url { Task { await app.acceptFolder(url, reconnect: request.reconnect) } }
+                    DocumentPicker(kind: .folder) { url in
+                        guard picker.request?.id == request.id else { return }
+                        picker.request = nil
+                        if let url { Task { await app.acceptFolder(url, reconnect: request.reconnect) } }
+                    }.id(request.id)
                 }
             }
             .task {

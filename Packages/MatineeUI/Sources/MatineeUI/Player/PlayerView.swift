@@ -97,14 +97,10 @@ struct PlayerView: View {
             #endif
         }
         .overlay {
-            if model.isPickingSubtitle {
+            if model.isPickingSubtitle, let picker = host.subtitlePicker {
                 ProgressView("Opening Files…").padding(20).background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
+                picker(model.completeSubtitlePick)
             }
-        }
-        .sheet(isPresented: Binding(get: { model.isPickingSubtitle }, set: { presented in
-            if !presented { model.completeSubtitlePick(nil) }
-        })) {
-            if let picker = host.subtitlePicker { picker(model.completeSubtitlePick) }
         }
         .sheet(item: $model.sheet, onDismiss: model.sheetDidDismiss) { sheet in
             VStack {

@@ -30,13 +30,13 @@ struct SettingsView: View {
                 }
                 group("Sources") {
                     ForEach(model.sources) { source in sourceRow(source) }
-                    Button("Choose a folder", systemImage: "folder.badge.plus", action: actions.addFolder).frame(minHeight: 44)
+                    sourceAction("Choose a folder", symbol: "folder.badge.plus", action: actions.addFolder)
                     if !model.sources.contains(where: { $0.id.raw == "photos" }) {
-                        Button("Use my Photos videos", systemImage: "photo.on.rectangle", action: actions.usePhotos).frame(minHeight: 44)
+                        sourceAction("Use my Photos videos", symbol: "photo.on.rectangle", action: actions.usePhotos)
                     }
-                    Button(model.isScanning ? "Scanning…" : "Rescan", systemImage: "arrow.clockwise") {
+                    sourceAction(model.isScanning ? "Scanning…" : "Rescan", symbol: "arrow.clockwise") {
                         Task { await actions.rescan() }
-                    }.frame(minHeight: 44).disabled(model.isScanning)
+                    }.disabled(model.isScanning)
                 }
                 group("Playback") {
                     Toggle("Auto-play next", isOn: binding(\.autoPlayNext)).tint(.amber).frame(minHeight: 44)
@@ -95,7 +95,7 @@ struct SettingsView: View {
 
     private func group<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(name).font(TypeScale.heading).accessibilityAddTraits(.isHeader).accessibilityAddTraits(.isHeader)
+            Text(name).font(TypeScale.heading).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 4, content: content)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 14))
@@ -109,7 +109,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
             Picker(label, selection: binding(path)) { options() }
-                .pickerStyle(.menu).labelsHidden().accessibilityLabel(label)
+                .pickerStyle(.menu).labelsHidden()
                 .frame(minHeight: 44)
         }.padding(.vertical, 4)
     }
@@ -129,6 +129,14 @@ struct SettingsView: View {
                 Image(systemName: "chevron.right").font(.footnote).accessibilityHidden(true)
             }.frame(minHeight: 44).padding(.vertical, 8).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(label).accessibilityValue(value)
+    }
+
+    private func sourceAction(_ name: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(name, systemImage: symbol)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
     }
 
     private func sourceRow(_ source: SourceSummary) -> some View {

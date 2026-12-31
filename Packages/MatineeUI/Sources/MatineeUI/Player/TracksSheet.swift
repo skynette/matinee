@@ -47,17 +47,18 @@ struct SpeedSheet: View {
     var body: some View {
         ScrollView {
             ForEach([0.5, 0.75, 1, 1.25, 1.5, 2] as [Float], id: \.self) { rate in
+                let selected = abs(model.snapshot.rate - rate) < 0.005
                 Button {
                     model.engine.setRate(rate)
                     model.sheet = nil
                 } label: {
                     HStack {
                         Text("\(rate.formatted())×")
-                        if model.snapshot.rate == rate { Image(systemName: "checkmark") }
+                        if selected { Image(systemName: "checkmark") }
                     }.frame(minWidth: 100, minHeight: 44)
                 }
                 .accessibilityIdentifier("rate.\(rate)")
-                .accessibilityAddTraits(model.snapshot.rate == rate ? .isSelected : [])
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }.padding(16)
     }

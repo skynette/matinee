@@ -13,14 +13,18 @@ final class ImportTests: XCTestCase {
         if system { app.buttons["Movies"].tap() }
         app.buttons["Play"].tap()
         let pause = app.buttons["Pause"]
-        if !pause.waitForExistence(timeout: 4) {
-            app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.32)).tap()
+        let play = app.buttons["player.play"]
+        for _ in 0..<3 {
+            if !pause.waitForExistence(timeout: 2) {
+                app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.32)).tap()
+            }
+            if pause.waitForExistence(timeout: 3) { pause.tap() }
+            if play.waitForExistence(timeout: 2) { break }
         }
-        XCTAssertTrue(pause.waitForExistence(timeout: 8))
-        pause.tap()
-        XCTAssertTrue(app.buttons["player.play"].waitForExistence(timeout: 5))
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
         let scrubber = app.descendants(matching: .any)["scrubber"]
-        scrubber.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.5)).tap()
+        let seconds: CGFloat = system ? 12 : 8
+        scrubber.coordinate(withNormalizedOffset: .init(dx: seconds / 30, dy: 0.5)).tap()
         return app
     }
 
@@ -37,10 +41,10 @@ final class ImportTests: XCTestCase {
 
     @MainActor private func importSRT(_ app: XCUIApplication, name: String) {
         openFiles(app)
-        attachScreenshot("\(name)-files")
         let caption = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH[c] 'The.Long.Field' AND label CONTAINS[c] '.en'")).firstMatch
         XCTAssertTrue(caption.waitForExistence(timeout: 10), "Expected the English sidecar in the fixture directory")
+        attachScreenshot("\(name)-files")
         caption.tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForNonExistence(timeout: 8))
         XCTAssertTrue(app.buttons["player.play"].waitForExistence(timeout: 8))
@@ -64,7 +68,8 @@ final class ImportTests: XCTestCase {
         let app = start(system: false)
         importSRT(app, name: "mkv")
         app.buttons["player.play"].tap()
-        sleep(1)
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 4))
+        sleep(5)
         if !app.buttons["Pause"].exists {
             app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.32)).tap()
         }
@@ -72,10 +77,14 @@ final class ImportTests: XCTestCase {
         attachScreenshot("mkv-sidecar-paused")
         app.buttons["Audio & subtitles"].tap()
         XCTAssertTrue(app.buttons["Off"].waitForExistence(timeout: 5))
+        attachScreenshot("imported-tracks")
         XCTAssertFalse(app.buttons["Off"].isSelected)
+        let imported = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'The.Long.Field' AND label ENDSWITH[c] '.srt'")).firstMatch
+        XCTAssertTrue(imported.waitForExistence(timeout: 5))
+        XCTAssertTrue(imported.isSelected)
+        XCTAssertEqual(app.buttons.matching(identifier: "English").count, 2)
         // The original English subtitle is still available alongside the import.
         XCTAssertGreaterThanOrEqual(app.buttons.allElementsBoundByIndex.filter { $0.isSelected }.count, 2)
-        attachScreenshot("imported-tracks")
     }
 
     @MainActor func testFolderPickerCanReopenAfterCancellation() {
@@ -88,11 +97,19 @@ final class ImportTests: XCTestCase {
         for _ in 0..<2 {
             let choose = app.buttons["Choose a folder"]
             XCTAssertTrue(choose.waitForExistence(timeout: 8))
+            XCTAssertGreaterThanOrEqual(choose.frame.height, 44)
             choose.tap()
             let cancel = app.buttons["Cancel"]
-            XCTAssertTrue(cancel.waitForExistence(timeout: 12))
+            let back = app.buttons["BackButton"]
+            let files = app.buttons["Browse"]
+            XCTAssertTrue(files.waitForExistence(timeout: 12))
+            attachScreenshot("folder-picker")
+            // Inside a folder, Files uses Back in the place of Cancel.
+            for _ in 0..<5 where !cancel.exists && back.exists { back.tap() }
+            XCTAssertTrue(cancel.waitForExistence(timeout: 8))
             cancel.tap()
             XCTAssertTrue(cancel.waitForNonExistence(timeout: 8))
+            XCTAssertTrue(files.waitForNonExistence(timeout: 8))
         }
         XCTAssertTrue(app.buttons["Remove Fixtures"].exists)
     }

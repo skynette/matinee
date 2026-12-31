@@ -13,9 +13,17 @@ struct SearchView: View {
         VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Color.soft).accessibilityHidden(true)
-                TextField("Search", text: $query, prompt: Text("Titles and episodes").foregroundColor(.soft))
-                    .textFieldStyle(.plain).font(.body).submitLabel(.search)
-                    .accessibilityIdentifier("search.query")
+                ZStack(alignment: .leading) {
+                    if query.isEmpty {
+                        Text("Search").font(.body).foregroundStyle(Color.soft)
+                            .accessibilityHidden(true).allowsHitTesting(false)
+                    }
+                    TextField("", text: $query)
+                        .textFieldStyle(.plain).font(.body).submitLabel(.search)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel("Search titles and episodes")
+                        .accessibilityIdentifier("search.query")
+                }
                 if !query.isEmpty {
                     Button { query = "" } label: {
                         Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)

@@ -49,6 +49,10 @@ struct EpisodeRow: View {
                 }
             }.multilineTextAlignment(.leading).contentShape(Rectangle())
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel([episode.code, episode.title, episode.file.duration.map { "\(Int(ceil($0 / 60))) min" },
+                             episode.overview].compactMap { $0 }.joined(separator: ", "))
         .accessibilityIdentifier("episode.\(episode.code)")
         .accessibilityValue(watched ? "Watched" : "Unwatched")
         .buttonStyle(CardPress())

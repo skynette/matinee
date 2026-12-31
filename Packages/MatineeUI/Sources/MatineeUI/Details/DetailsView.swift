@@ -59,9 +59,11 @@ struct DetailsView: View {
                         let fallback = title.episodes.first { $0.id == action?.video }?.season ?? seasons.first?.number ?? 1
                         SeasonMenu(seasons: seasons, selection: Binding(get: { season ?? fallback }, set: { season = $0 }))
                         if let selected = seasons.first(where: { $0.number == (season ?? fallback) }) {
-                            ForEach(selected.episodes) { episode in
-                                EpisodeRow(title: title, episode: episode, history: model.history,
-                                           artwork: artwork, actions: actions).padding(.bottom, 12)
+                            LazyVStack(alignment: .leading, spacing: 12) {
+                                ForEach(selected.episodes) { episode in
+                                    EpisodeRow(title: title, episode: episode, history: model.history,
+                                               artwork: artwork, actions: actions)
+                                }
                             }
                         }
                     }

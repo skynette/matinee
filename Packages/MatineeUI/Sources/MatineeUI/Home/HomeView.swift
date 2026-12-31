@@ -17,7 +17,7 @@ struct HomeView: View {
         let feed = HomeFeed.make(library: model.library, history: model.history, filter: filter)
         GeometryReader { geo in
             ScrollView {
-                VStack(spacing: 28) {
+                LazyVStack(spacing: 28) {
                     if let title = feed.hero {
                         HeroView(title: title, height: (geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)*0.62,
                                  artwork: artwork) {

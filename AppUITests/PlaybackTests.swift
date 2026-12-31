@@ -30,7 +30,7 @@ final class PlaybackTests: XCTestCase {
     }
 
     @MainActor func testTrackSelection() {
-        let app = launch()
+        let app = launch(voiceOver: true)
         start(app)
         showControls(app)
         app.buttons["Pause"].tap()

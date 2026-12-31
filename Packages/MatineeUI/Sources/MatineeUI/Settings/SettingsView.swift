@@ -9,7 +9,6 @@ struct SettingsView: View {
     @State private var replacing = false
     @State private var checking = false
     @State private var needsKey = false
-    @Environment(\.dynamicTypeSize) private var type
 
     private func binding<T>(_ path: WritableKeyPath<AppSettings, T>) -> Binding<T> {
         Binding(get: { model.settings[keyPath: path] }, set: { value in
@@ -96,12 +95,13 @@ struct SettingsView: View {
         _ label: String, path: WritableKeyPath<AppSettings, Value>,
         @ViewBuilder options: () -> Options
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.headline).fixedSize(horizontal: false, vertical: true)
-            Picker(label, selection: binding(path)) { options() }
-                .pickerStyle(.menu).labelsHidden().accessibilityLabel(label)
-                .frame(minHeight: 44)
-        }.padding(.vertical, 4)
+        Picker(selection: binding(path)) {
+            options()
+        } label: {
+            Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
+        }
+        .pickerStyle(.navigationLink)
+        .frame(minHeight: 44)
     }
 
     private func language(_ label: String, path: WritableKeyPath<AppSettings, String>, fallback: String) -> some View {

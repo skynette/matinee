@@ -58,7 +58,10 @@ struct PlayerView: View {
             if case .failed(let error) = model.snapshot.state {
                 FailureView(error: error, close: close, next: next == nil ? nil : { model.advance() }, rescan: rescan)
             } else {
-                host.makeSurface(model.engine).ignoresSafeArea().allowsHitTesting(false)
+                host.makeSurface(model.engine)
+                    // Leave subtitles clear of the pinned VoiceOver controls.
+                    .padding(.vertical, model.voiceOver ? 96 : 0)
+                    .ignoresSafeArea().allowsHitTesting(false)
                 interaction.ignoresSafeArea()
                 if model.spinner { ProgressView().tint(.white).allowsHitTesting(false) }
                 if model.controls {

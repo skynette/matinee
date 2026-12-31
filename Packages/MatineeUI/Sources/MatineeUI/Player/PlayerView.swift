@@ -60,7 +60,8 @@ struct PlayerView: View {
             } else {
                 host.makeSurface(model.engine)
                     // Leave subtitles clear of the pinned VoiceOver controls.
-                    .padding(.vertical, model.voiceOver ? 96 : 0)
+                    .padding(.top, model.voiceOver ? 62 : 0)
+                    .padding(.bottom, model.voiceOver ? 122 : 0)
                     .ignoresSafeArea().allowsHitTesting(false)
                 interaction.ignoresSafeArea()
                 if model.spinner { ProgressView().tint(.white).allowsHitTesting(false) }
@@ -146,8 +147,8 @@ struct PlayerView: View {
 
     private var controls: some View {
         ZStack {
-            LinearGradient(colors: [.black.opacity(0.85), .black.opacity(0.2), .black.opacity(0.85)],
-                           startPoint: .top, endPoint: .bottom).ignoresSafeArea().allowsHitTesting(false)
+            LinearGradient(colors: [.black.opacity(0.7), .clear, .black.opacity(0.7)],
+                           startPoint: .top, endPoint: .bottom).opacity(model.voiceOver ? 0 : 1).ignoresSafeArea().allowsHitTesting(false)
             VStack(spacing: 0) {
                 HStack {
                     icon("xmark", "Close", close)

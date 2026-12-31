@@ -21,7 +21,9 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     private var settings = AppSettings()
     private var choseAudio = false
     private var choseText = false
-    private var scale: Float = 1
+    private(set) var scale: Float = 1
+    private var cueRead: Task<Void, Never>?
+    private(set) var recoveredCue: MatroskaCue?
     var selection: ((Bool, String) -> Void)?
     var audioSession: AudioSession?
     var onChange: (@MainActor (PlaybackSnapshot) -> Void)?
@@ -102,9 +104,10 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
             if !opened {
                 opened = true
                 timeout?.cancel()
-                if resumeAt > 0 { seek(to: resumeAt) }
                 for file in external { add(file, enforce: false) }
                 setSubtitleScale(scale)
+                refreshTracks()
+                if resumeAt > 0 { seek(to: resumeAt) }
                 if !autoplay { player.pause() }
             }
             snapshot.state = .playing
@@ -143,6 +146,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         let milliseconds = player.time.value?.int64Value ?? -1
         if milliseconds >= 0 { snapshot.position = Double(milliseconds) / 1000 }
         if let length = player.media?.length.value?.int64Value, length > 0 { snapshot.duration = Double(length)/1000 }
+        if let recoveredCue, snapshot.position >= recoveredCue.end { self.recoveredCue = nil }
         let size = player.videoSize
         if size.width > 0 { snapshot.portrait = size.height > size.width }
         refreshTracks()
@@ -180,7 +184,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
                 player.deselectAllTextTracks()
             } else if let id = matching(value.subtitles, settings.subtitleLanguage) {
                 choseText = true
-                if let track = text.first(where: { $0.trackId == id }) { player.selectTextTracks([track]) }
+                if let track = text.first(where: { $0.trackId == id }) { track.isSelectedExclusively = true }
             }
         }
     }
@@ -193,7 +197,33 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     func seek(to value: Double) {
         player.time = VLCTime(number: NSNumber(value: Int64(value * 1000)))
         snapshot.position = value
+        recoverSubtitle(at: value)
     }
+
+    private func recoverSubtitle(at time: Double) {
+        cueRead?.cancel()
+        recoveredCue = nil
+        guard let url, url.pathExtension.lowercased() == "mkv",
+              let id = snapshot.selectedSubtitle,
+              let index = snapshot.subtitles.firstIndex(where: { $0.id == id }) else { return }
+        let release = restoreScope
+        cueRead = Task { [weak self] in
+            defer { withExtendedLifetime(release) {} }
+            do {
+                let cue = try await Self.readCue(url, index: index, time: time)
+                guard let self, !Task.isCancelled, !closed, snapshot.selectedSubtitle == id,
+                      let cue, snapshot.position < cue.end else { return }
+                recoveredCue = cue
+            } catch {
+                if !Task.isCancelled { Logger().debug("Subtitle index unavailable. Using native subtitles.") }
+            }
+        }
+    }
+
+    private nonisolated static func readCue(_ url: URL, index: Int, time: Double) async throws -> MatroskaCue? {
+        try MatroskaCue.skipped(in: url, subtitle: index, at: time)
+    }
+
     func setRate(_ value: Float) { player.rate = value; snapshot.rate = player.rate }
     func selectAudio(_ id: String) {
         choseAudio = true
@@ -203,11 +233,14 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     }
     func selectSubtitle(_ id: String?) {
         choseText = true
+        cueRead?.cancel()
+        recoveredCue = nil
         if let id, let track = player.textTracks.first(where: { $0.trackId == id }) {
-            player.selectTextTracks([track])
+            track.isSelectedExclusively = true
         }
         else { player.deselectAllTextTracks() }
         snapshot.selectedSubtitle = id
+        recoverSubtitle(at: snapshot.position)
         let track = snapshot.subtitles.first { $0.id == id }
         selection?(true, track?.language ?? track?.name ?? "")
     }
@@ -230,6 +263,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     func close() {
         guard !closed else { return }
         closed = true
+        cueRead?.cancel()
         timeout?.cancel()
         audioSession?.close()
         drawable?.stopPictureInPicture()

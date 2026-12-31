@@ -19,70 +19,72 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        Form {
-            if let notice = model.notice {
-                switch notice {
-                case .duplicate, .message, .empty:
-                    NoticeBar(notice: notice, actions: actions).listRowBackground(Color.ink)
-                default: EmptyView()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                if let notice = model.notice {
+                    switch notice {
+                    case .duplicate, .message, .empty:
+                        NoticeBar(notice: notice, actions: actions)
+                    default: EmptyView()
+                    }
                 }
-            }
-            Section("Sources") {
-                ForEach(model.sources) { source in sourceRow(source) }
-                Button("Choose a folder", systemImage: "folder.badge.plus", action: actions.addFolder)
-                if !model.sources.contains(where: { $0.id.raw == "photos" }) {
-                    Button("Use my Photos videos", systemImage: "photo.on.rectangle", action: actions.usePhotos)
+                group("Sources") {
+                    ForEach(model.sources) { source in sourceRow(source) }
+                    Button("Choose a folder", systemImage: "folder.badge.plus", action: actions.addFolder).frame(minHeight: 44)
+                    if !model.sources.contains(where: { $0.id.raw == "photos" }) {
+                        Button("Use my Photos videos", systemImage: "photo.on.rectangle", action: actions.usePhotos).frame(minHeight: 44)
+                    }
+                    Button(model.isScanning ? "Scanning…" : "Rescan", systemImage: "arrow.clockwise") {
+                        Task { await actions.rescan() }
+                    }.frame(minHeight: 44).disabled(model.isScanning)
                 }
-                Button(model.isScanning ? "Scanning…" : "Rescan", systemImage: "arrow.clockwise") {
-                    Task { await actions.rescan() }
-                }.disabled(model.isScanning)
-            }.listRowBackground(Color.surface)
-            Section("Playback") {
-                Toggle("Auto-play next", isOn: binding(\.autoPlayNext)).tint(.amber)
-                language("Subtitle language", path: \.subtitleLanguage, fallback: "Off")
-                language("Audio language", path: \.audioLanguage, fallback: "Original")
-                preference("Subtitle size", path: \.subtitleScale) {
-                    Text("Small").tag(Float(0.8))
-                    Text("Medium").tag(Float(1))
-                    Text("Large").tag(Float(1.4))
-                    Text("Extra large").tag(Float(1.8))
+                group("Playback") {
+                    Toggle("Auto-play next", isOn: binding(\.autoPlayNext)).tint(.amber).frame(minHeight: 44)
+                    language("Subtitle language", path: \.subtitleLanguage, fallback: "Off")
+                    language("Audio language", path: \.audioLanguage, fallback: "Original")
+                    preference("Subtitle size", path: \.subtitleScale) {
+                        Text("Small").tag(Float(0.8))
+                        Text("Medium").tag(Float(1))
+                        Text("Large").tag(Float(1.4))
+                        Text("Extra large").tag(Float(1.8))
+                    }
                 }
-            }.listRowBackground(Color.surface)
-            Section {
-                if model.hasKey && !replacing {
-                    Label("Key saved", systemImage: "lock.fill")
-                    Button("Replace") { replacing = true }
-                    Button("Remove", role: .destructive) { actions.removeKey() }
-                } else {
-                    SecureField("TMDB key or read access token", text: $key)
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        #endif
-                    Button(checking ? "Checking…" : "Check") {
-                        needsKey = key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        guard !needsKey else { return }
-                        checking = true
-                        Task {
-                            let result = await actions.checkTMDBKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
-                            checking = false
-                            if result == .valid { key = ""; replacing = false }
-                        }
-                    }.disabled(checking)
-                    if needsKey { Text("Enter a key or read access token first.").foregroundStyle(Color.danger) }
-                    if replacing { Button("Cancel") { replacing = false; key = "" } }
+                group("TMDB") {
+                    if model.hasKey && !replacing {
+                        Label("Key saved", systemImage: "lock.fill")
+                        Button("Replace") { replacing = true }.frame(minHeight: 44)
+                        Button("Remove", role: .destructive) { actions.removeKey() }.frame(minHeight: 44)
+                    } else {
+                        SecureField("TMDB key or read access token", text: $key)
+                            .frame(minHeight: 44).autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                        Button(checking ? "Checking…" : "Check") {
+                            needsKey = key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            guard !needsKey else { return }
+                            checking = true
+                            Task {
+                                let result = await actions.checkTMDBKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
+                                checking = false
+                                if result == .valid { key = ""; replacing = false }
+                            }
+                        }.frame(minHeight: 44).disabled(checking)
+                        if needsKey { Text("Enter a key or read access token first.").foregroundStyle(Color.danger) }
+                        if replacing { Button("Cancel") { replacing = false; key = "" }.frame(minHeight: 44) }
+                    }
+                    if model.keyCheck == .badKey { Text("TMDB didn't accept this key").foregroundStyle(Color.danger) }
+                    if model.keyCheck == .offline { Text("Couldn’t check the key. Try again when online.") }
+                    Text("Optional. Only titles and years are sent to find posters and descriptions.")
+                        .font(TypeScale.small).foregroundStyle(Color.soft)
                 }
-                if model.keyCheck == .badKey { Text("TMDB didn't accept this key").foregroundStyle(Color.danger) }
-                if model.keyCheck == .offline { Text("Couldn’t check the key. Try again when online.") }
-            } header: { Text("TMDB").font(.headline) } footer: {
-                Text("Optional. Only titles and years are sent to find posters and descriptions.")
-            }.listRowBackground(Color.surface)
-            Section {
-                Button("Clear image cache", action: actions.clearImages)
-                NavigationLink("About") { AboutView() }
-            }.listRowBackground(Color.surface)
+                group("Storage and information") {
+                    Button("Clear image cache", action: actions.clearImages).frame(minHeight: 44)
+                    NavigationLink("About") { AboutView() }.frame(minHeight: 44)
+                }
+            }.padding(16)
         }
-        .padding(.bottom, 1).formStyle(.grouped).scrollContentBackground(.hidden).background(Color.ink)
+        .padding(.bottom, 1).background(Color.ink)
         .navigationTitle("Settings")
         .alert("Remove \(removing?.name ?? "source")?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { source in
@@ -91,17 +93,25 @@ struct SettingsView: View {
         } message: { _ in Text("Your videos stay where they are.") }
     }
 
+    private func group<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(name).font(TypeScale.heading).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4, content: content)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+    }
+
     private func preference<Value: Hashable, Options: View>(
         _ label: String, path: WritableKeyPath<AppSettings, Value>,
         @ViewBuilder options: () -> Options
     ) -> some View {
-        Picker(selection: binding(path)) {
-            options()
-        } label: {
+        VStack(alignment: .leading, spacing: 0) {
             Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
-        }
-        .pickerStyle(.navigationLink)
-        .frame(minHeight: 44)
+            Picker(label, selection: binding(path)) { options() }
+                .pickerStyle(.menu).labelsHidden().accessibilityLabel(label)
+                .frame(minHeight: 44)
+        }.padding(.vertical, 4)
     }
 
     private func language(_ label: String, path: WritableKeyPath<AppSettings, String>, fallback: String) -> some View {

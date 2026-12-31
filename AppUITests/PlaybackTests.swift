@@ -86,8 +86,11 @@ final class PlaybackTests: XCTestCase {
         showControls(app)
         app.buttons["Audio & subtitles"].tap()
         XCTAssertTrue(app.buttons["English"].waitForExistence(timeout: 6))
-        app.buttons["English"].tap()
-        XCTAssertTrue(app.buttons["English"].isSelected)
+        let english = app.buttons["English"]
+        english.tap()
+        let selection = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: english)
+        wait(for: [selection], timeout: 5)
+        XCTAssertTrue(english.isSelected)
         attachScreenshot("external-subtitle")
     }
 

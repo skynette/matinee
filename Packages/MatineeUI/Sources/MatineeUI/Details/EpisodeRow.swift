@@ -12,6 +12,7 @@ struct WatchMenu: View {
 }
 
 struct EpisodeRow: View {
+    @State private var visible = false
     let title: Title
     let episode: Episode
     let history: WatchHistory
@@ -49,6 +50,7 @@ struct EpisodeRow: View {
                 }
             }.multilineTextAlignment(.leading).contentShape(Rectangle())
         }
+        .onScrollVisibilityChange(threshold: 0.05) { visible = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel([episode.code, episode.title, episode.file.duration.map { "\(Int(ceil($0 / 60))) min" },
@@ -56,6 +58,7 @@ struct EpisodeRow: View {
         .accessibilityIdentifier("episode.\(episode.code)")
         .accessibilityValue(watched ? "Watched" : "Unwatched")
         .buttonStyle(CardPress())
+        .accessibilityHidden(!visible)
         .contextMenu { WatchMenu(video: episode.id, actions: actions) }
     }
 }

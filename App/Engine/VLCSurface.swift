@@ -1,7 +1,24 @@
 import SwiftUI
 import UIKit
 
-struct VLCSurface: UIViewControllerRepresentable {
+struct VLCSurface: View {
+    let engine: VLCEngine
+
+    var body: some View {
+        VideoSurface(engine: engine)
+            .overlay(alignment: .bottom) {
+                if let cue = engine.recoveredCue {
+                    Text(cue.text).font(.title3.weight(.medium))
+                        .foregroundStyle(.white).multilineTextAlignment(.center)
+                        .padding(6).background(.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 4))
+                        .scaleEffect(CGFloat(engine.scale))
+                        .padding(.horizontal, 24).padding(.bottom, 12)
+                }
+            }
+    }
+}
+
+private struct VideoSurface: UIViewControllerRepresentable {
     let engine: VLCEngine
 
     func makeUIViewController(context: Context) -> SurfaceController {

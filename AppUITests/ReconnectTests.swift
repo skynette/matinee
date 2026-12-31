@@ -42,6 +42,7 @@ extension ReconnectTests {
         XCTAssertTrue(app.buttons["Close"].exists)
         attachScreenshot("missing-file")
         app.buttons["Rescan"].tap()
+        XCTAssertTrue(app.buttons["Rescan"].waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 8))
     }
 

@@ -92,7 +92,7 @@ struct PlayerContainer: View {
         .onDisappear {
             model?.close()
             if let initialBrightness { host.brightness.wrappedValue = initialBrightness }
-            if library.playing == nil { host.setLandscape(false) }
+            if model != nil, library.playing == nil { host.setLandscape(false) }
         }
     }
 

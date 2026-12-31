@@ -53,6 +53,7 @@ struct WideCard: View {
 
 struct TitleRow: View {
     @Environment(\.dynamicTypeSize) private var type
+    @State private var headerVisible = false
     let row: HomeRow
     let width: CGFloat
     let artwork: any ArtworkProviding
@@ -61,6 +62,8 @@ struct TitleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(row.id).font(TypeScale.heading).accessibilityAddTraits(.isHeader).padding(.leading, 16)
+                .onScrollVisibilityChange(threshold: 0.1) { headerVisible = $0 }
+                .accessibilityHidden(!headerVisible)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
                     if case .continueWatching(let items) = row {

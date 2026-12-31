@@ -15,7 +15,8 @@ struct MatineeApp: App {
                 } else if ProcessInfo.processInfo.arguments.contains("-demo-compact") {
                     DemoRoot().frame(width: 375, height: 667).clipped()
                 } else if ProcessInfo.processInfo.arguments.contains("-demo") {
-                    DemoRoot()
+                    DemoRoot(fail: ProcessInfo.processInfo.arguments.contains("-fail"),
+                             ending: ProcessInfo.processInfo.arguments.contains("-ending"))
                 } else if ProcessInfo.processInfo.arguments.contains("-demo-empty") {
                     DemoRoot(empty: true)
                 }

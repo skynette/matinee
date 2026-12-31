@@ -308,8 +308,8 @@ public struct PlayerHost {                       // what the app gives the playe
 public enum NextEpisodeRule { public static func shouldOffer(position: Double, duration: Double, ended: Bool) -> Bool }
 ```
 
-- [ ] **Step 1: Rule tests.** 3,600 s: no at 3,579, yes at 3,581. 300 s: no at 299, yes when ended. Duration 0: no unless ended.
-- [ ] **Step 2: Build the player** to §8, driven only by `PlayerModel`, which owns the hide timer, the 5-second save, the stacked double-tap seek and the 8-second countdown. `PlayerModel` lives in Core so its tests run on Linux; its timers take an injected clock. Test that dragging the scrubber sends one seek on release, not one for every movement, and that the shown time follows the finger, not the engine, while dragging.
+- [x] **Step 1: Rule tests.** 3,600 s: no at 3,579, yes at 3,581. 300 s: no at 299, yes when ended. Duration 0: no unless ended.
+- [x] **Step 2: Build the player** to §8, driven only by `PlayerModel`, which owns the hide timer, the 5-second save, the stacked double-tap seek and the 8-second countdown. `PlayerModel` lives in Core so its tests run on Linux; its timers take an injected clock. Test that dragging the scrubber sends one seek on release, not one for every movement, and that the shown time follows the finger, not the engine, while dragging.
 - [ ] **Step 3: UI tests with `-demo`, in landscape, with screenshots:** controls visible, controls hidden after 3 seconds, tracks sheet, next episode card, failure message with Close working.
 - [ ] **Step 4: Preview, look, fix, commit** `feat: player controls`.
 

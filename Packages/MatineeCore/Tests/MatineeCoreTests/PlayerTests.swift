@@ -1,0 +1,65 @@
+import Foundation
+import Testing
+@testable import MatineeCore
+
+@Test func offerNextEpisode() {
+    #expect(!NextEpisodeRule.shouldOffer(position: 3579, duration: 3600, ended: false))
+    #expect(NextEpisodeRule.shouldOffer(position: 3581, duration: 3600, ended: false))
+    #expect(!NextEpisodeRule.shouldOffer(position: 299, duration: 300, ended: false))
+    #expect(NextEpisodeRule.shouldOffer(position: 300, duration: 300, ended: true))
+    #expect(!NextEpisodeRule.shouldOffer(position: 0, duration: 0, ended: false))
+    #expect(NextEpisodeRule.shouldOffer(position: 0, duration: 0, ended: true))
+}
+
+@MainActor private final class FakeEngine: PlaybackEngine {
+    var snapshot = PlaybackSnapshot(state: .playing, duration: 300)
+    var onChange: (@MainActor (PlaybackSnapshot) -> Void)?
+    var seeks: [Double] = []
+    func seek(to time: Double) { seeks.append(time) }
+    func load(startAt: Double, autoplay: Bool) {}
+    func play() {}
+    func pause() {}
+    func setRate(_ value: Float) {}
+    func selectAudio(_ id: String) {}
+    func selectSubtitle(_ id: String?) {}
+    func addSubtitle(_ url: URL) {}
+    func setFill(_ value: Bool) {}
+    func setVolume(_ value: Double) {}
+    func setSubtitleScale(_ value: Float) {}
+    func startPictureInPicture() {}
+    func close() {}
+}
+
+@Test @MainActor func playerInteraction() async {
+    let engine = FakeEngine()
+    var saved: [Double] = []
+    let model = PlayerModel(engine: engine, settings: AppSettings(), hasNext: true,
+                            sleep: { _ in try await Task.sleep(for: .milliseconds(10)) },
+                            save: { position, _, _ in saved.append(position) }, next: {})
+    model.start(at: 0)
+    model.drag(to: 11)
+    model.drag(to: 45)
+    engine.snapshot.position = 20
+    engine.onChange?(engine.snapshot)
+    #expect(model.position == 45)
+    #expect(engine.seeks.isEmpty)
+    model.release()
+    #expect(engine.seeks == [45])
+    #expect(saved.last == 45)
+    model.skip(10)
+    model.skip(10)
+    #expect(model.seekAmount == 20)
+    #expect(engine.seeks.last == 65)
+    model.sheet = .tracks
+    try? await Task.sleep(for: .milliseconds(30))
+    #expect(model.controls)
+    model.sheet = nil
+    try? await Task.sleep(for: .milliseconds(30))
+    #expect(!model.controls)
+    engine.snapshot.state = .ended
+    engine.onChange?(engine.snapshot)
+    #expect(model.countdown == 8)
+    model.watchCredits()
+    #expect(!model.offerNext)
+    model.close()
+}

@@ -5,11 +5,13 @@ public struct RootView: View {
     let model: LibraryModel
     let actions: LibraryActions
     let artwork: any ArtworkProviding
+    let player: PlayerHost
     @Namespace private var namespace
     @State private var homePath: [DetailTarget] = []
     @Environment(\.accessibilityReduceMotion) private var reduced
 
-    public init(model: LibraryModel, actions: LibraryActions, artwork: any ArtworkProviding) {
+    public init(model: LibraryModel, actions: LibraryActions, artwork: any ArtworkProviding, player: PlayerHost) {
+        self.player = player
         self.model = model
         self.actions = actions
         self.artwork = artwork
@@ -37,6 +39,11 @@ public struct RootView: View {
                         }
                     }
                 }
+            }
+        }
+        .playerCover(presented: Binding(get: { model.playing != nil }, set: { if !$0 { model.playing = nil } })) {
+            if let request = model.playing {
+                PlayerContainer(library: model, actions: actions, host: player, request: request).id(request.id)
             }
         }
         .foregroundStyle(Color.paper).tint(.paper).preferredColorScheme(.dark)

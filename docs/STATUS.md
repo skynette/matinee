@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Tasks 1–5 complete. Task 6 reviewed in the simulator. Task 7 is in progress. Check the latest Actions run for this branch.
+**Now:** Task 8 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
 
 ## Tasks
 
@@ -12,14 +12,17 @@
 | 4. Progress, storage and home feed | Done | eabeb4d | 12 tests passed including fresh-store reads and corrupt backup recovery. |
 | 5. TMDB | Done | b3cc459 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
 | 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
-| 7. Details and Search | In progress | feat: details and search | 18 Core tests passed. Native review pending. |
+| 7. Details and Search | In progress | 7b26aeb | 18 Core tests passed. Native review pending. |
+| 8. Player controls | Native checks pending | feat: player controls | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
 
 ## Workspace
 
-- Installed Swift version 6.2 (swift-6.2-RELEASE), target x86_64-unknown-linux-gnu, from the signed Debian 12 archive.
+- Installed Swift version 6.2.4 (swift-6.2.4-RELEASE), target x86_64-unknown-linux-gnu, from the signed Debian 12 archive.
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Swift 6.2.0 on Debian failed linking libswiftObservation with GNU ld. Use the signed 6.2.4 patch release, verified twice with the default linker.
 
 - Core-only pushes use local Swift Testing and the Linux job. New pushes cancel superseded macOS runs. Only completed runs with reviewed screenshots count for UI validation.
 
@@ -45,7 +48,7 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
-Task 7 awaiting simulator screenshots. Next is the player in Task 8.
+Tasks 7 and 8 await simulator screenshots. Run all native tests together after the queue clears.
 
 ## Only a real iPhone can confirm
 

@@ -11,6 +11,8 @@ public final class LibraryModel {
     public var notice: Notice?
     public var hasKey = false
     public var keyCheck: KeyCheck?
+    public var playing: PlayRequest?
+    public var download: Double?
     public var artworkRevision = 0
     public init(library: Library = Library(), history: WatchHistory = WatchHistory()) {
         self.library = library
@@ -20,6 +22,7 @@ public final class LibraryModel {
 
 @MainActor
 public struct LibraryActions {
+    public var progress: (VideoID, Double, Double, Bool) -> Void = { _, _, _, _ in }
     public var addFolder: () -> Void = {}
     public var usePhotos: () -> Void = {}
     public var choosePhotos: () -> Void = {}

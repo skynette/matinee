@@ -38,20 +38,20 @@ This comes first because it carries the most risk. Nothing else starts until a r
 
 **Files:** create `project.yml`, `LICENSE` (MIT), `README.md` (short, finished in Task 13), `Packages/MatineeCore/Package.swift`, `Packages/MatineeUI/Package.swift`, `App/MatineeApp.swift`, `App/Engine/VLCEngine.swift` (minimal), `AppUITests/SmokeTests.swift`, `.github/workflows/ios.yml`, `scripts/pick-simulator.sh`.
 
-- [ ] **Step 1: Check the workspace.** Record in `docs/STATUS.md`: `swift --version`, `gh auth status`, whether `git push` to `feat/v1` works, and whether `gh run list` works. If Swift is missing, install the 6.2 toolchain for Linux from swift.org. If pushing is not possible, do Tasks 2 to 8 first, then report exactly what access is missing.
+- [x] **Step 1: Check the workspace.** Record in `docs/STATUS.md`: `swift --version`, `gh auth status`, whether `git push` to `feat/v1` works, and whether `gh run list` works. If Swift is missing, install the 6.2 toolchain for Linux from swift.org. If pushing is not possible, do Tasks 2 to 8 first, then report exactly what access is missing.
 
-- [ ] **Step 2: Create both packages.** Tools version 6.0. `MatineeCore`: library plus test target `MatineeCoreTests`, no platforms restriction that breaks Linux. `MatineeUI`: platforms `.iOS(.v18), .macOS(.v15)`, depends on `../MatineeCore`. Add one trivial passing test.
+- [x] **Step 2: Create both packages.** Tools version 6.0. `MatineeCore`: library plus test target `MatineeCoreTests`, no platforms restriction that breaks Linux. `MatineeUI`: platforms `.iOS(.v18), .macOS(.v15)`, depends on `../MatineeCore`. Add one trivial passing test.
   Run `swift test --package-path Packages/MatineeCore`. Expected: 1 test passes.
 
-- [ ] **Step 3: Write `project.yml`.** Targets:
+- [x] **Step 3: Write `project.yml`.** Targets:
   - `Matinee`: iOS application, sources `App`, depends on both local packages and on package `VLCKit` (`url: https://github.com/videolan/vlckit`, `exactVersion: 4.0.0-b1`), product embedded.
   - `MatineeUITests`: UI testing bundle, sources `AppUITests`.
   - `Fixtures/` is a folder resource of `Matinee` in Debug only. Release must not contain it.
   - Generated Info.plist keys: `NSPhotoLibraryUsageDescription` = "Matinee shows the videos in your Photos library so you can watch them here. They stay in Photos.", `UIBackgroundModes` = `audio`, `UIFileSharingEnabled` = true, `LSSupportsOpeningDocumentsInPlace` = true, `ITSAppUsesNonExemptEncryption` = false, `UILaunchScreen` with the `ink` colour, `UIUserInterfaceStyle` = Dark, orientations portrait and both landscapes.
 
-- [ ] **Step 4: Minimal playback.** With launch argument `-smoke`, the app copies `Fixtures/` into its Documents folder, plays `Night.Harbor.S01E01…mkv` full screen through `VLCMediaPlayer`, and shows the current second in a `Text` with accessibility identifier `smoke.time`.
+- [x] **Step 4: Minimal playback.** With launch argument `-smoke`, the app copies `Fixtures/` into its Documents folder, plays `Night.Harbor.S01E01…mkv` full screen through `VLCMediaPlayer`, and shows the current second in a `Text` with accessibility identifier `smoke.time`.
 
-- [ ] **Step 5: Smoke test.**
+- [x] **Step 5: Smoke test.**
 
 ```swift
 func testVideoPlays() {
@@ -68,7 +68,7 @@ func testVideoPlays() {
 
   `attachScreenshot(_:)` is a shared helper that adds an `XCTAttachment` with `lifetime = .keepAlways`.
 
-- [ ] **Step 6: The workflow.** Runs on every push and on manual dispatch, `concurrency` cancels older runs of the same branch, permissions `contents: read`. Jobs:
+- [x] **Step 6: The workflow.** Runs on every push and on manual dispatch, `concurrency` cancels older runs of the same branch, permissions `contents: read`. Jobs:
 
   **core**, `ubuntu-latest`, container `swift:6.2`: `swift test --package-path Packages/MatineeCore`.
 

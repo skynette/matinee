@@ -1,0 +1,91 @@
+name: iOS
+
+on: [push, workflow_dispatch]
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VLC_VERSION: 4.0.0-b1
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/MatineeCore
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/prepare-xcode.sh
+      - uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: vlckit-${{ env.VLC_VERSION }}
+      - name: Resolve packages
+        run: |
+          xcodebuild -resolvePackageDependencies -project Matinee.xcodeproj \
+            -scheme Matinee -clonedSourcePackagesDirPath SourcePackages
+          df -h
+      - name: Test on iPhone
+        run: |
+          set -eo pipefail
+          simulator=$(scripts/pick-simulator.sh)
+          xcodebuild test -project Matinee.xcodeproj -scheme Matinee \
+            -destination "platform=iOS Simulator,id=$simulator" \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify
+      - name: Export test attachments
+        if: always() && hashFiles('build/Test.xcresult/Info.plist') != ''
+        run: |
+          xcrun xcresulttool export attachments --path build/Test.xcresult --output-path build/shots
+          python3 scripts/export-screenshots.py build/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: build/shots
+
+  ipa:
+    needs: app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/prepare-xcode.sh
+      - uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: vlckit-${{ env.VLC_VERSION }}
+      - name: Build unsigned device app
+        run: |
+          set -eo pipefail
+          xcodebuild build -project Matinee.xcodeproj -scheme Matinee \
+            -configuration Release -sdk iphoneos -destination generic/platform=iOS \
+            -derivedDataPath DerivedData -clonedSourcePackagesDirPath SourcePackages \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify
+      - name: Package and verify
+        run: |
+          set -eu
+          mkdir Payload
+          ditto DerivedData/Build/Products/Release-iphoneos/Matinee.app Payload/Matinee.app
+          test -s Payload/Matinee.app/Frameworks/VLCKit.framework/VLCKit
+          test -z "$(find Payload -name Fixtures -print -quit)"
+          zip -qr Matinee-unsigned.ipa Payload
+          size=$(stat -f%z Matinee-unsigned.ipa)
+          echo "Unsigned IPA size is $size bytes"
+          test "$size" -le 150000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: Matinee-unsigned.ipa
+          if-no-files-found: error

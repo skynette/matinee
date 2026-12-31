@@ -1,13 +1,13 @@
 # Status
 
-**Now:** Task 1 on `feat/v1`. Check the iOS workflow for the current head, inspect
-the smoke screenshot, and verify the IPA before starting Task 2. Read AGENTS.md,
-docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
+**Now:** Tasks 1–2 complete on feat/v1. Next is Task 3 in docs/plan.md.
 
 ## Tasks
 
 | Task | State | Commit | How it was checked |
 |---|---|---|---|
+| 1. Simulator playback | Done | f949b5d | [Run 52874960601](https://github.com/skynette/matinee/actions/runs/52874960601) passed all 3 jobs. Verified colour pattern and timecode on iPhone 17 Pro Max with elapsed time 3 s. IPA 18,618,326 bytes, embedded framework, no Fixtures or signatures. |
+| 2. Filename parser | Done | see git log for Task 2 | 4 Swift tests passed including 17 filename cases and 7 safety cases. |
 
 ## Workspace
 
@@ -15,6 +15,10 @@ docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- A name containing no readable characters becomes Untitled. A backwards episode range retains its first episode.
+
+- Remove Xcode 26’s index and UUID suffix from screenshot names. Verified against the downloaded smoke attachment.
 
 - Run 52873987750 passed Core but stopped during asset compilation. Leave the app icon setting empty until Task 12 supplies AppIcon. Save the large package cache after resolution so a failed test build can reuse it.
 - Run 52874457732 compiled both targets and copied VLCKit.framework, then failed on a second copy of a nonexistent bare VLCKit file. Rely on SwiftPM for embedding and check the packaged binary in CI.

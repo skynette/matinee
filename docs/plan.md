@@ -82,7 +82,7 @@ func testVideoPlays() {
 
   **ipa**, `macos-26`, after **app** passes, same cache: `xcodebuild build -configuration Release -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO`, copy the `.app` into `Payload/`, zip to `Matinee-unsigned.ipa`. Fail the job if `Payload/Matinee.app/Frameworks/VLCKit.framework/VLCKit` is missing, if `Fixtures` is inside, or if the `.ipa` is over 150 MB. Upload as artifact `ipa`.
 
-- [ ] **Step 7: Push and get all three jobs green.** Download the screenshot and look at it. Expected: the colour test pattern with a running counter burnt into it, not a black rectangle.
+- [x] **Step 7: Push and get all three jobs green.** Download the screenshot and look at it. Expected: the colour test pattern with a running counter burnt into it, not a black rectangle.
 
   If the simulator shows black while time advances, that is a video output fault, not a pass. Check that the drawable view has a non-zero size before `play()`, and turn on VLC logging to read the reason. If the simulator truly cannot draw VLC video, keep the time assertion, record it in `docs/STATUS.md` under "Only a real iPhone can confirm", and continue.
 
@@ -112,11 +112,11 @@ public enum FilenameParser {
 }
 ```
 
-- [ ] **Step 1: One parameterised Swift Testing test holding every row of the table in §5**, comparing the whole `ParsedName`. The rows are the contract; copy them exactly.
-- [ ] **Step 2: `normalise` tests:** "The Night-Harbor" equals "night harbor"; "Café Nord" equals "cafe nord"; "Unit 9" does not equal "Unit 8".
-- [ ] **Step 3: Safety test:** empty string, `.mkv`, `....mkv`, a 300-character name, emoji, Arabic and Japanese names all return a non-empty title without crashing.
-- [ ] **Step 4: Run, see failures, implement, run to green.** Season markers are tried in this order: `SxxExx`, `NxNN`, then folder `Season N` with a leading number or `Episode N`. Then year, then quality words.
-- [ ] **Step 5: Commit** `feat: read titles, seasons and episodes from file names`.
+- [x] **Step 1: One parameterised Swift Testing test holding every row of the table in §5**, comparing the whole `ParsedName`. The rows are the contract; copy them exactly.
+- [x] **Step 2: `normalise` tests:** "The Night-Harbor" equals "night harbor"; "Café Nord" equals "cafe nord"; "Unit 9" does not equal "Unit 8".
+- [x] **Step 3: Safety test:** empty string, `.mkv`, `....mkv`, a 300-character name, emoji, Arabic and Japanese names all return a non-empty title without crashing.
+- [x] **Step 4: Run, see failures, implement, run to green.** Season markers are tried in this order: `SxxExx`, `NxNN`, then folder `Season N` with a leading number or `Episode N`. Then year, then quality words.
+- [x] **Step 5: Commit** `feat: read titles, seasons and episodes from file names`.
 
 ---
 

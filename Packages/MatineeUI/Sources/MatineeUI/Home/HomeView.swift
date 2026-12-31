@@ -10,7 +10,7 @@ struct HomeView: View {
     @State private var filter = HomeFilter.all
     @State private var scrolled = false
     @State private var appeared = false
-    @Environment(\.accessibilityReduceMotion) var reduced
+    @ReducedMotion var reduced: Bool
     @Environment(\.dynamicTypeSize) var type
 
     var body: some View {

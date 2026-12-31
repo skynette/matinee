@@ -17,7 +17,7 @@ import os
     init(engine: any PlaybackEngine, title: String, image: UIImage?) throws {
         self.engine = engine
         self.title = title
-        artwork = image.map { image in MPMediaItemArtwork(boundsSize: image.size) { _ in image } }
+        artwork = image.map { image in MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in image } }
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .moviePlayback)
         try session.setActive(true)
@@ -45,8 +45,8 @@ import os
         })
     }
 
-    private func bind(_ command: MPRemoteCommand, action: @escaping @MainActor (any PlaybackEngine) -> Void) {
-        let token = command.addTarget { [weak self] _ in
+    private func bind(_ command: MPRemoteCommand, action: @escaping @MainActor @Sendable (any PlaybackEngine) -> Void) {
+        let token = command.addTarget { @Sendable [weak self] _ in
             Task { @MainActor in
                 if let engine = self?.engine { action(engine) }
             }

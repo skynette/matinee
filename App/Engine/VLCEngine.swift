@@ -1,12 +1,14 @@
 import MatineeCore
 import Observation
 import UIKit
-import VLCKit
+@preconcurrency import VLCKit
+import AVKit
 import os
 
 @MainActor @Observable
 final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     private let player = VLCMediaPlayer()
+    private var drawable: VideoDrawable?
     private var url: URL?
     private var external: [URL] = []
     private var started = false
@@ -28,6 +30,9 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
             guard oldValue != snapshot else { return }
             onChange?(snapshot)
             audioSession?.update(snapshot)
+            if oldValue.state != snapshot.state || oldValue.duration != snapshot.duration {
+                drawable?.invalidatePlaybackState()
+            }
         }
     }
     var seconds: Int { PlaybackTime.elapsedSeconds(milliseconds: Int64(snapshot.position * 1000)) }
@@ -62,7 +67,18 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
 
     func attach(_ surface: UIView) {
         guard !closed, !started, !surface.bounds.isEmpty else { return }
-        player.drawable = surface
+        if AVPictureInPictureController.isPictureInPictureSupported() {
+            let bridge = VideoDrawable(surface: surface, player: player)
+            bridge.onState = { [weak self] available, active in
+                Task { @MainActor in
+                    guard let self, !closed else { return }
+                    snapshot.canPictureInPicture = available
+                    snapshot.inPictureInPicture = active
+                }
+            }
+            drawable = bridge
+            player.drawable = bridge
+        } else { player.drawable = surface }
         playWhenReady()
     }
 
@@ -143,7 +159,8 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         func matching(_ tracks: [PlaybackTrack], _ language: String) -> String? {
             guard !language.isEmpty else { return nil }
             return tracks.first { $0.name.localizedCaseInsensitiveContains(language) ||
-                $0.language == language.lowercased() || $0.id == language }?.id
+                $0.language == language.lowercased() || $0.id == language ||
+                $0.name == Locale.current.localizedString(forLanguageCode: language) }?.id
         }
         let audio = player.audioTracks
         let text = player.textTracks
@@ -206,13 +223,15 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         scale = value
         if opened { player.currentSubTitleFontScale = value }
     }
-    func startPictureInPicture() {}
+    func startPictureInPicture() { drawable?.startPictureInPicture() }
 
     func close() {
         guard !closed else { return }
         closed = true
         timeout?.cancel()
         audioSession?.close()
+        drawable?.stopPictureInPicture()
+        drawable = nil
         player.delegate = nil
         player.stop()
         player.drawable = nil

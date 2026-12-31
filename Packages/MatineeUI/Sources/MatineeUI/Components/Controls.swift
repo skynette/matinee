@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ProgressBar: View {
     let fraction: Double
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
     var body: some View {
         GeometryReader { geo in
             Color.white.opacity(0.25)
@@ -67,7 +67,7 @@ struct NoticeBar: View {
             case .duplicate: Text("That folder is already here.")
             case .message(let text): Text(text)
             }
-        }.font(TypeScale.body).buttonStyle(.bordered).tint(.paper)
+        }.font(TypeScale.body).buttonStyle(.bordered).controlSize(.large).tint(.paper)
             .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 10)).padding(.horizontal, 16)
     }
 }

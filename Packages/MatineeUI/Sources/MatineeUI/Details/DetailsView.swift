@@ -13,7 +13,7 @@ struct DetailsView: View {
     let artwork: any ArtworkProviding
     @State private var season: Int?
     @State private var expanded = false
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
 
     private func label(_ action: PlayAction) -> String {
         let code = title.episodes.first { $0.id == action.video }.map { " " + $0.code } ?? ""

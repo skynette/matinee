@@ -72,6 +72,10 @@ struct PlayerContainer: View {
             }
         }
         .foregroundStyle(Color.paper).tint(.paper).preferredColorScheme(.dark)
+        .alert(library.playbackNotice ?? "", isPresented: Binding(get: { library.playbackNotice != nil },
+            set: { if !$0 { library.playbackNotice = nil } })) {
+            Button("OK") { library.playbackNotice = nil }
+        }
         .task { await start() }
         .onChange(of: phase) { _, state in
             if state == .background { model?.background() }

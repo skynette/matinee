@@ -9,16 +9,23 @@ struct SavedSource: Codable, Identifiable, Sendable {
     var isPhotos: Bool { id == Self.photos.id }
     var fixture: Bool { id.raw == "fixtures" }
 
-    mutating func resolve() throws -> URL {
+    static func picked(_ url: URL, reconnect: SourceID?) async throws -> Self {
+        let lease = FolderAccess(url)
+        return Self(id: reconnect ?? SourceID(raw: UUID().uuidString),
+                    name: url.lastPathComponent, bookmark: try lease.bookmark())
+    }
+
+    func resolve() async throws -> (Self, URL) {
+        var renewed = self
         guard let bookmark else { throw CocoaError(.fileNoSuchFile) }
         var stale = false
         let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
                           relativeTo: nil, bookmarkDataIsStale: &stale)
         if stale {
             let scope = FolderAccess(url)
-            self.bookmark = try scope.bookmark()
+            renewed.bookmark = try scope.bookmark()
         }
-        return url
+        return (renewed, url)
     }
 }
 

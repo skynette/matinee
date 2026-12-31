@@ -55,12 +55,16 @@ jobs:
       - name: Test on iPhone
         run: |
           set -eo pipefail
+          mkdir -p build
           simulator=$(scripts/pick-simulator.sh)
           xcodebuild test -project Matinee.xcodeproj -scheme Matinee \
             -destination "platform=iOS Simulator,id=$simulator,arch=arm64" \
             -clonedSourcePackagesDirPath SourcePackages \
-            -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify
+            -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee build/xcode-test.log | xcbeautify
+      - name: Show compiler and test diagnostics
+        if: failure()
+        run: grep -A 8 -E "error:|failed -|failed \(" build/xcode-test.log || true
       - name: Export test attachments
         if: always() && hashFiles('build/Test.xcresult/Info.plist') != ''
         run: |

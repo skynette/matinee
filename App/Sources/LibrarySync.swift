@@ -11,6 +11,8 @@ extension AppModel {
         model.settings = await store.load("settings.json", default: AppSettings())
         sources = await store.load("sources.json", default: [SavedSource]())
         files = await store.load("library-cache.json", default: [MediaFile]())
+        // Do not briefly expose cached clips after access was revoked or restricted.
+        if photos.status != .authorized { files.removeAll { $0.origin == .photos } }
         let warning = await store.lastError
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
@@ -70,17 +72,20 @@ extension AppModel {
                         if ProcessInfo.processInfo.arguments.contains("-fixtures-missing"), !files.isEmpty, !reconnected {
                             throw CocoaError(.fileReadNoPermission)
                         }
-                    } else { root = try source.resolve() }
+                    } else { (source, root) = try await source.resolve() }
                     #else
-                    root = try source.resolve()
+                    (source, root) = try await source.resolve()
                     #endif
                     if let index = sources.firstIndex(where: { $0.id == id }), !pendingScan { sources[index] = source }
                     freshFolders[id] = root
+                    folders[id] = root
                     scanned = try await FolderSource(id: id, url: root) { [weak self] batch in
                         guard let self else { return }
                         partialFiles.append(contentsOf: batch.filter { !known.contains($0.id) })
-                        if !partialFiles.isEmpty, partialFiles.count <= 50 || partialFiles.count.isMultiple(of: 500) {
-                            await publish(files + partialFiles)
+                        guard !partialFiles.isEmpty, !pendingScan else { return }
+                        // Let the first batch play immediately, then coalesce larger rescans.
+                        if partialFiles.count <= 50 || partialFiles.count.isMultiple(of: 500) {
+                            await publish(files + partialFiles, refreshImages: true)
                         }
                     }.scan()
                 }
@@ -128,14 +133,12 @@ extension AppModel {
         #endif
         guard let url = await picker.pick() else { return }
         do {
-            let scope = FolderAccess(url)
             let path = url.standardizedFileURL.pathComponents
             for (id, folder) in folders where id != reconnect {
                 let other = folder.standardizedFileURL.pathComponents
                 if path.starts(with: other) || other.starts(with: path) { model.notice = .duplicate; return }
             }
-            let source = SavedSource(id: reconnect ?? SourceID(raw: UUID().uuidString),
-                                     name: url.lastPathComponent, bookmark: try scope.bookmark())
+            let source = try await SavedSource.picked(url, reconnect: reconnect)
             if let position = sources.firstIndex(where: { $0.id == reconnect }) { sources[position] = source }
             else { sources.append(source) }
             await rescan()

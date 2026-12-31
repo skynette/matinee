@@ -8,7 +8,7 @@ public struct RootView: View {
     let player: PlayerHost
     @Namespace private var namespace
     @State private var homePath: [DetailTarget] = []
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
 
     public init(model: LibraryModel, actions: LibraryActions, artwork: any ArtworkProviding, player: PlayerHost) {
         self.player = player

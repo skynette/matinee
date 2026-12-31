@@ -43,7 +43,7 @@ struct PlayerView: View {
     let host: PlayerHost
     let close: () -> Void
     let rescan: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var type
     @State private var fill = false
@@ -112,7 +112,7 @@ struct PlayerView: View {
                     let next = value.magnification > 1
                     if next != fill { fill = next; host.haptic(.fit); model.engine.setFill(next) }
                 })
-                .accessibilityLabel("Toggle player controls").accessibilityIdentifier("player.surface")
+                .accessibilityHidden(true)
             if model.seekAmount != 0 {
                 Text(model.seekAmount > 0 ? "+\(model.seekAmount)" : "−\(-model.seekAmount)")
                     .font(.title.bold()).frame(width: 112, height: 112)
@@ -153,7 +153,7 @@ struct PlayerView: View {
                     let playing = model.snapshot.state == .playing
                     icon(playing ? "pause.fill" : "play.fill", playing ? "Pause" : "Play") { model.togglePlayback() }
                     icon("goforward.10", "Forward 10 seconds") { model.skip(10) }
-                }.font(.largeTitle)
+                }.font(.largeTitle).dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 Spacer()
                 VStack(spacing: 0) {
                     Scrubber(model: model)
@@ -164,7 +164,7 @@ struct PlayerView: View {
                         Spacer()
                         Button { model.sheet = .tracks } label: {
                             Label("Audio & subtitles", systemImage: "captions.bubble")
-                                .frame(minHeight: 44)
+                                .frame(minWidth: 44, minHeight: 44)
                         }.accessibilityLabel("Audio & subtitles")
                         Spacer()
                         if next != nil {

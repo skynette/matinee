@@ -1,6 +1,5 @@
 import MatineeCore
 import MatineeUI
-@preconcurrency import Photos
 import SwiftUI
 import UIKit
 import os
@@ -77,7 +76,9 @@ actor ArtworkPipeline: ArtworkProviding {
         let token = UUID()
         defer { running -= 1; grabs[token] = nil }
         let work = Task<CGImage?, Never> {
-            if source.file.origin == .photos { return await photo(source) }
+            if source.file.origin == .photos {
+                return await PhotoFrame().capture(source.file.relativePath, width: source.width)
+            }
             guard let folder = source.folder else { return nil }
             let lease = FolderAccess(folder)
             defer { withExtendedLifetime(lease) {} }
@@ -86,7 +87,7 @@ actor ArtworkPipeline: ArtworkProviding {
                 guard !Task.isCancelled else { return nil }
                 let capture = await VLCThumbnailer()
                 guard let image = await capture.frame(url: url, position: time, width: source.width) else { return nil }
-                if !isBlack(image) { return image }
+                if !Self.isBlack(image) { return image }
             }
             return nil
         }
@@ -94,21 +95,7 @@ actor ArtworkPipeline: ArtworkProviding {
         return await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
     }
 
-    private func photo(_ source: Source) async -> CGImage? {
-        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [source.file.relativePath], options: nil).firstObject else {
-            return nil
-        }
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
-        return await withCheckedContinuation { continuation in
-            PHImageManager.default().requestImage(for: asset,
-                targetSize: CGSize(width: source.width, height: source.width), contentMode: .aspectFit,
-                options: options) { image, _ in continuation.resume(returning: image?.cgImage) }
-        }
-    }
-
-    private func isBlack(_ image: CGImage) -> Bool {
+    static func isBlack(_ image: CGImage) -> Bool {
         var pixels = [UInt8](repeating: 0, count: 144)
         return pixels.withUnsafeMutableBytes { bytes in
             guard let context = CGContext(data: bytes.baseAddress, width: 16, height: 9, bitsPerComponent: 8,

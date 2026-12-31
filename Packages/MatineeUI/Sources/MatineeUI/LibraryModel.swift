@@ -12,6 +12,7 @@ public final class LibraryModel {
     public var hasKey = false
     public var keyCheck: KeyCheck?
     public var playing: PlayRequest?
+    public var playbackNotice: String?
     public var download: Double?
     public var artworkRevision = 0
     public init(library: Library = Library(), history: WatchHistory = WatchHistory()) {

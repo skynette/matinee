@@ -18,7 +18,8 @@ import Testing
     func seek(to time: Double) { seeks.append(time) }
     func load(startAt: Double, autoplay: Bool) {}
     func play() {}
-    func pause() {}
+    var pauses = 0
+    func pause() { pauses += 1 }
     func setRate(_ value: Float) {}
     func selectAudio(_ id: String) {}
     func selectSubtitle(_ id: String?) {}
@@ -62,4 +63,37 @@ import Testing
     model.watchCredits()
     #expect(!model.offerNext)
     model.close()
+}
+
+@Test @MainActor func backgroundPlaybackAndClose() {
+    let engine = FakeEngine()
+    engine.snapshot.position = 97
+    var lastSaved: Double?
+    var advanced = 0
+    let model = PlayerModel(engine: engine, settings: AppSettings(), hasNext: true,
+                            save: { value, _, _ in lastSaved = value }, next: { advanced += 1 })
+    model.start(at: 0)
+    model.voiceOver = true
+    model.toggleControls()
+    #expect(model.controls)
+    engine.snapshot.inPictureInPicture = true
+    engine.onChange?(engine.snapshot)
+    model.background()
+    #expect(lastSaved == 97)
+    #expect(engine.pauses == 0)
+    engine.snapshot.inPictureInPicture = false
+    engine.snapshot.position = 300
+    engine.snapshot.state = .ended
+    engine.onChange?(engine.snapshot)
+    #expect(model.countdown == 8)
+    model.background()
+    #expect(model.countdown == nil)
+    #expect(engine.pauses == 1)
+    model.close()
+    model.advance()
+    model.seek(to: 156)
+    #expect(advanced == 0)
+    #expect(engine.seeks.isEmpty)
+    #expect(lastSaved == 300)
+    #expect(engine.onChange == nil)
 }

@@ -16,7 +16,7 @@ import VLCKit
                 active = request
                 request.snapshotPosition = position
                 request.thumbnailWidth = CGFloat(width)
-                request.thumbnailHeight = 0
+                request.thumbnailHeight = CGFloat(width) * 9 / 16
                 request.fetchThumbnail()
                 deadline = Task { [weak self] in
                     do { try await Task.sleep(for: .seconds(15)) } catch { return }

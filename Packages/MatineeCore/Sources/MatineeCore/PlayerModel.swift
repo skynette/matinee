@@ -44,6 +44,7 @@ public final class PlayerModel {
     }
 
     public func start(at time: Double) {
+        guard !closed else { return }
         engine.onChange = { [weak self] value in self?.update(value) }
         engine.setSubtitleScale(settings.subtitleScale)
         engine.load(startAt: time, autoplay: true)
@@ -75,13 +76,13 @@ public final class PlayerModel {
         }
         let ended = value.state == .ended
         let should = NextEpisodeRule.shouldOffer(position: value.position, duration: value.duration, ended: ended)
-        if hasNext, !cancelled, should, ended || settings.autoPlayNext {
+        if hasNext, !cancelled, should, ended || (settings.autoPlayNext && value.state == .playing) {
             offerNext = true
             if settings.autoPlayNext && countdown == nil {
                 countdown = 8
                 tick()
             }
-        } else if !should {
+        } else {
             offerNext = false
             countdownTask?.cancel()
             countdown = nil
@@ -107,6 +108,7 @@ public final class PlayerModel {
     }
 
     public func advance() {
+        guard !closed else { return }
         watchCredits()
         next()
     }
@@ -119,6 +121,7 @@ public final class PlayerModel {
     }
 
     public func persist() {
+        guard !closed else { return }
         if snapshot.duration > 0 && (snapshot.position > 0 || snapshot.state == .ended) {
             save(snapshot.position, snapshot.duration, snapshot.state == .ended)
         }
@@ -130,6 +133,7 @@ public final class PlayerModel {
     }
 
     public func showControls() {
+        guard !closed else { return }
         hideTask?.cancel()
         controls = true
         if snapshot.state == .playing && sheet == nil && !voiceOver && dragPosition == nil {
@@ -138,6 +142,7 @@ public final class PlayerModel {
     }
 
     public func togglePlayback() {
+        guard !closed else { return }
         if snapshot.state == .playing { engine.pause(); persist() }
         else {
             if snapshot.state == .ended { seek(to: 0) }
@@ -158,6 +163,7 @@ public final class PlayerModel {
     }
 
     public func seek(to value: Double) {
+        guard !closed else { return }
         let target = min(snapshot.duration, max(0, value))
         snapshot.position = target
         engine.seek(to: target)
@@ -166,6 +172,7 @@ public final class PlayerModel {
     }
 
     public func skip(_ seconds: Int) {
+        guard !closed else { return }
         seekAmount = seekAmount.signum() == seconds.signum() ? seekAmount + seconds : seconds
         seek(to: position + Double(seconds))
         seekTask?.cancel()
@@ -173,8 +180,12 @@ public final class PlayerModel {
     }
 
     public func background() {
+        guard !closed else { return }
         persist()
-        if !snapshot.inPictureInPicture { engine.pause() }
+        if !snapshot.inPictureInPicture {
+            if offerNext { watchCredits() }
+            engine.pause()
+        }
     }
 
     public func close() {

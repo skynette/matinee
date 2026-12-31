@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Task 12 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
+**Now:** Task 13 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
 
 ## Tasks
 
@@ -12,12 +12,13 @@
 | 4. Progress, storage and home feed | Done | eabeb4d | 12 tests passed including fresh-store reads and corrupt backup recovery. |
 | 5. TMDB | Done | b3cc459 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
 | 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
-| 7. Details and Search | In progress | 7b26aeb | 18 Core tests passed. Native review pending. |
-| 8. Player controls | Native checks pending | 354073d | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
+| 7. Details and Search | Native checks passed | 7b26aeb | 18 Core tests. Run 52884845037 passed all three Details and Search tests. |
+| 8. Player controls | Native checks passed | 354073d | 20 Core tests. Reviewed landscape player, hidden controls, tracks, next episode and failure in 52884845037. |
 | 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
 | 10. Folders and Photos | Native checks pending | 1d01beb | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
 | 11. Video artwork | Native checks pending | d828bde | Added a UI check for both red and green fixture bars on Home without a key. |
-| 12. Settings and About | Native checks pending | a330ab2 | Keychain, controls, notices and source removal. Run 52884845037 rendered the 1024 px icon with CoreGraphics. Checked the original and a 60 px thumbnail. |
+| 12. Settings and About | Done | a330ab2, 5e6e9ce | Keychain, controls, notices and source removal. Run 52884845037 rendered the 1024 px icon with CoreGraphics. Checked the original, a 60 px thumbnail and the Settings, About and source removal screenshots. Both Settings tests passed. |
+| 13. PiP and final review | In progress | feat/v1 | 24 Core tests passed. Added two PiP paths, five accessibility audits with Reduce Motion, empty folder and vanished file tests. |
 
 ## Workspace
 
@@ -25,6 +26,11 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Treat names containing only symbols as distinct titles. Stop a pending auto-advance when background playback pauses. Ignore callbacks from a closed player.
+- Bridge the three Objective-C drawable protocols in VLCEngineDrawable. Keep references to the view, player and PiP controller weak. AVPlayer uses its native layer controller.
+- Photos cards try a frame at 30% then 50%, using the Photos poster if extracting a frame requires the entire iCloud video. Photos playback supports plain UTF-8 timed subtitles up to 8 MB in the app, without styling in the floating PiP window.
+- Resolve bookmarks away from the main actor. Suppress cached Photos entries until a restricted library has been rescanned.
 
 - The app job renders the icon when missing or dispatched manually. This allows the initial render on the feature branch without editing main.
 
@@ -60,9 +66,35 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
+Run 52884845037 passed 13 of 20 simulator tests. Reviewed all 21 screenshots and the crash reports. The lock-screen artwork request ran off the main actor and tripped a queue assertion. Use a sendable image provider. The artwork screenshot showed an overcropped frame and the Search hierarchy showed oversized images catching neighbours’ touches. Constrain hit regions and use a wide hero frame. Recheck fixture playback and the new access tests.
+
 Run 52884548928 found NSMetadataItem(url:) unavailable on iOS. Use NSMetadataQuery for iCloud progress. Run 52883355499 stopped at a Swift optional audio property. Use optional chaining for VLCAudio. Run 52881518862 passed Details, Search and Home. Screenshot upload rejected quoted diagnostic names. Start the demo near the end directly to avoid the finished rule and rotate before tapping Play. Rerun and inspect.
+
+## Failure cases from section 9
+
+| Case | Verification |
+|---|---|
+| Missing folder | ScanDiff and testProgressSurvivesMissingSource retain titles and progress. Device picker needed for a real provider revocation. |
+| iCloud placeholder | A real iCloud Drive account is required to check progress, cancellation and replay. |
+| Deleted after scan | testMissingVideoAfterScan checks Close and Rescan. |
+| Broken video | testBrokenReel plays a real invalid file. The engine has a nine-second opening deadline. |
+| Photos denied or limited | Check both on an iPhone with a Photos library, including changing the permitted subset in Settings. |
+| Offline | Fake HTTP tests exercise the optional metadata path. Fixture tests play local media without a key. |
+| Empty folder | testEmptyFolder scans an empty directory and checks the picker action. |
+| Phone call or disconnected headphones | Requires actual audio interruptions and hardware routes. |
+| Process terminated | testResumeAfterTermination relaunches after a periodic write. |
 
 ## Only a real iPhone can confirm
 
-Sustained 10-bit HEVC playback and heat, Picture in Picture, lock-screen controls,
-interruptions by phone calls, On My iPhone folder access, iCloud downloads and performance with a large library.
+### Ten-minute device check
+
+Prepare a 10-bit HEVC clip, a large folder, a cloud-only file and headphones.
+
+1. **0–2 min** Choose a folder under On My iPhone. Play HEVC, rotate, seek, change audio and subtitles. Check smoothness, audio sync and heat throughout.
+2. **2–3 min** Start Picture in Picture. Switch apps, pause, seek and return. Repeat with a Photos video.
+3. **3–4 min** Check title, cover, play, pause and ten-second skips on the lock screen and headphones. Disconnect headphones and check that playback pauses.
+4. **4–5 min** Take a call during a film. Confirm that playback stays paused until you resume.
+5. **5–6 min** Relaunch and check the folder and progress. Move it in Files, reconnect if prompted and verify the same episode resumes.
+6. **6–7 min** Play an iCloud placeholder. Cancel during progress and try again. Confirm playback after download.
+7. **7–8 min** Deny Photos access, then grant limited access. Choose more videos and play an iCloud clip.
+8. **8–10 min** Add a large library, scroll while scanning, search and play immediately. Try VoiceOver and Reduce Motion, and repeat playback offline. Check sustained heat again during a full-length film.

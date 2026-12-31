@@ -6,6 +6,7 @@ final class ReconnectTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-fixtures", "-fresh"]
         app.launch()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15))
         app.buttons["Play"].tap()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 12))
         sleep(6)
@@ -27,5 +28,29 @@ final class ReconnectTests: XCTestCase {
         XCTAssertEqual(card.label, label)
         card.tap()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 12))
+    }
+}
+
+extension ReconnectTests {
+    @MainActor func testMissingVideoAfterScan() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtures", "-fresh", "-deleted"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15))
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["This video isn't there any more."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Close"].exists)
+        attachScreenshot("missing-file")
+        app.buttons["Rescan"].tap()
+        XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 8))
+    }
+
+    @MainActor func testEmptyFolder() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtures", "-fresh", "-empty-folder"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["No videos in 'Fixtures'."].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Choose another folder"].isHittable)
+        attachScreenshot("empty-folder")
     }
 }

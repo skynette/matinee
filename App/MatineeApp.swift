@@ -25,7 +25,9 @@ struct MatineeApp: App {
                 if value == .background { background = Date() }
                 if value == .active, let start = background {
                     background = nil
-                    if Date().timeIntervalSince(start) > 60 { Task { await app.rescan() } }
+                    if Date().timeIntervalSince(start) > 60 || app.sources.contains(where: \.isPhotos) {
+                        Task { await app.rescan() }
+                    }
                 }
             }
     }
@@ -102,6 +104,11 @@ enum FixtureFiles {
         }
         let documents = try manager.url(for: .documentDirectory, in: .userDomainMask,
                                         appropriateFor: nil, create: true)
+        if ProcessInfo.processInfo.arguments.contains("-empty-folder") {
+            let empty = documents.appending(path: "Empty", directoryHint: .isDirectory)
+            try manager.createDirectory(at: empty, withIntermediateDirectories: true)
+            return empty
+        }
         let directory = documents.appending(path: "Fixtures", directoryHint: .isDirectory)
         if !manager.fileExists(atPath: directory.path) {
             if ProcessInfo.processInfo.arguments.contains("-require-existing") { throw CocoaError(.fileNoSuchFile) }

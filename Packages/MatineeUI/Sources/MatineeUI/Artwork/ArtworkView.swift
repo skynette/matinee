@@ -24,7 +24,7 @@ struct ArtworkView: View {
     let provider: any ArtworkProviding
     var overlayTitle = false
     @State private var image: Image?
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
 
     var body: some View {
         let seed = title.name.utf8.reduce(17) { ($0 &* 31 &+ Int($1)) & 65535 }
@@ -61,6 +61,6 @@ struct ArtworkView: View {
                 withAnimation(reduced ? Motion.fade : .easeIn(duration: 0.25)) { image = next }
             }
         }
-        .accessibilityHidden(true)
+        .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

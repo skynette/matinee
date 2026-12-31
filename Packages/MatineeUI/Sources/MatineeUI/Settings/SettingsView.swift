@@ -19,6 +19,13 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            if let notice = model.notice {
+                switch notice {
+                case .duplicate, .message, .empty:
+                    NoticeBar(notice: notice, actions: actions).listRowBackground(Color.ink)
+                default: EmptyView()
+                }
+            }
             Section("Sources") {
                 ForEach(model.sources) { source in sourceRow(source) }
                 Button("Choose a folder", systemImage: "folder.badge.plus", action: actions.addFolder)
@@ -103,11 +110,11 @@ struct SettingsView: View {
             case .available: Text("Available").font(TypeScale.small).foregroundStyle(Color.soft)
             case .missing:
                 Text("Can't open '\(source.name)'.").foregroundStyle(Color.danger)
-                Button("Reconnect") { actions.reconnect(source.id) }
-            case .limited: Button("Choose more videos", action: actions.choosePhotos)
+                Button("Reconnect") { actions.reconnect(source.id) }.frame(minHeight: 44)
+            case .limited: Button("Choose more videos", action: actions.choosePhotos).frame(minHeight: 44)
             case .denied:
                 Text("Photos access is off.")
-                Button("Open Settings", action: actions.openSettings)
+                Button("Open Settings", action: actions.openSettings).frame(minHeight: 44)
             case .scanning: Text("Scanning…")
             }
         }.buttonStyle(.borderless).padding(.bottom, 8)

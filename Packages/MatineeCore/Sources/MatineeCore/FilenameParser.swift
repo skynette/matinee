@@ -29,6 +29,7 @@ public enum FilenameParser {
         let words = title.folding(options: [.caseInsensitive, .diacriticInsensitive],
                                   locale: Locale(identifier: "en_US_POSIX"))
             .split { !$0.isLetter && !$0.isNumber }
+        if words.isEmpty { return title.trimmingCharacters(in: .whitespacesAndNewlines) }
         return words.dropFirst(words.first == "the" && words.count > 1 ? 1 : 0).joined(separator: " ")
     }
 

@@ -1,18 +1,25 @@
 import MatineeCore
 import SwiftUI
 
+extension View {
+    func availability(_ status: MediaFile.Availability?) -> some View {
+        overlay(alignment: .topTrailing) {
+            if status == .inCloud {
+                Image(systemName: "icloud").padding(8)
+                    .background(.black.opacity(0.7), in: Circle()).padding(4)
+                    .accessibilityLabel("In iCloud")
+            }
+        }.opacity(status == .sourceMissing ? 0.45 : 1)
+    }
+}
+
 struct PosterCard: View {
     let title: Title
     let artwork: any ArtworkProviding
     var body: some View {
         ArtworkView(title: title, request: .poster(title.id), provider: artwork, overlayTitle: true)
             .aspectRatio(2/3, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(alignment: .topTrailing) {
-                if title.files.first?.availability == .inCloud {
-                    Image(systemName: "icloud").padding(8).background(.black.opacity(0.6), in: Circle()).padding(4)
-                }
-            }
-            .opacity(title.files.first?.availability == .sourceMissing ? 0.45 : 1)
+            .availability(title.files.first?.availability)
     }
 }
 
@@ -35,7 +42,9 @@ struct WideCard: View {
                         .overlay(Circle().stroke(.white.opacity(0.65)))
                 }
                 .overlay(alignment: .bottom) { ProgressBar(fraction: item.fraction) }
-                .clipShape(RoundedRectangle(cornerRadius: 10)).padding(.bottom, 4)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .availability(item.episode?.file.availability ?? item.title.files.first?.availability)
+                .padding(.bottom, 4)
             Text(item.title.name).font(TypeScale.card)
             Text(subtitle).font(TypeScale.small).foregroundStyle(Color.soft)
         }.multilineTextAlignment(.leading)
@@ -58,6 +67,7 @@ struct TitleRow: View {
                         ForEach(items) { item in
                             Button { actions.play(item.video, false) } label: {
                                 WideCard(item: item, artwork: artwork).frame(width: width * (type.isAccessibilitySize ? 0.76 : 0.56))
+                                    .contentShape(Rectangle())
                             }.accessibilityIdentifier("continue.\(item.title.name)")
                         }
                     } else {
@@ -82,6 +92,7 @@ struct PosterLink: View {
         let route = DetailTarget(id: title.id, row: row)
         NavigationLink(value: route) {
             PosterCard(title: title, artwork: artwork)
+                .contentShape(Rectangle())
                 .matchedTransitionSource(id: route, in: namespace)
         }.buttonStyle(CardPress())
             .accessibilityLabel(title.name)

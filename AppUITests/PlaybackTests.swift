@@ -75,7 +75,9 @@ final class PlaybackTests: XCTestCase {
     @MainActor func testBrokenReel() {
         let app = launch()
         app.tabBars.buttons["Search"].tap()
+        XCTAssertTrue(app.buttons["search.Broken Reel"].waitForExistence(timeout: 8))
         app.buttons["search.Broken Reel"].tap()
+        XCTAssertTrue(app.buttons["details.play"].waitForExistence(timeout: 8))
         app.buttons["details.play"].tap()
         XCTAssertTrue(app.staticTexts["Matinee can't play this file."].waitForExistence(timeout: 12))
         attachScreenshot("broken")

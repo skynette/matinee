@@ -56,3 +56,11 @@ func file(_ name: String, size: Int64 = 1_000_000, date: Double = 1, photo: Bool
     #expect(VideoFileFilter.isVideo(name: "Sample Size.2020.mkv", size: 900_000_000))
     #expect(VideoFileFilter.isVideo(name: "Resampled.mkv", size: 60_000))
 }
+
+@Test func symbolOnlyTitlesStayDistinct() {
+    let films = [file("🌙.mov"), file("☀️.mkv"), file("🌙.mp4", size: 80_000)]
+    let library = LibraryBuilder.build(files: films)
+    #expect(library.titles.count == 2)
+    #expect(library.locate(films[0].id)?.0.name == "🌙")
+    #expect(library.locate(films[1].id)?.0.name == "☀️")
+}

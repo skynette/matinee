@@ -108,11 +108,16 @@ import os
             let item = try await photos.playerItem(file.relativePath, progress: progress)
             let engine = SystemEngine(item: item, settings: settings)
             engine.audioSession = try AudioSession(engine: engine, title: label, image: image)
-            engine.subtitleError = { [weak self] in self?.model.notice = .message("Choose a video in Files to add a subtitle file.") }
+            engine.subtitleError = { [weak self] in self?.model.playbackNotice = "Couldn’t read this subtitle. Choose a UTF-8 text file." }
             return engine
         }
         guard let folder = folders[file.source] else { throw PlaybackFailure.missing }
-        let url = folder.appending(path: file.relativePath)
+        var url = folder.appending(path: file.relativePath)
+        #if DEBUG
+        if file.source.raw == "fixtures", ProcessInfo.processInfo.arguments.contains("-deleted") {
+            url = folder.appending(path: "Missing.mkv")
+        }
+        #endif
         let lease = FolderAccess(folder)
         try await CloudDownload.prepare(file, at: url, progress: progress)
         try Task.checkCancellation()
@@ -120,7 +125,7 @@ import os
         engine.audioSession = try AudioSession(engine: engine, title: label, image: image)
         engine.configure(url: url, subtitles: file.subtitlePaths.map { folder.appending(path: $0) },
                          settings: settings, release: { withExtendedLifetime(lease) {} })
-        engine.subtitleError = { [weak self] in self?.model.notice = .message("Couldn't load subtitles. Choose another file.") }
+        engine.subtitleError = { [weak self] in self?.model.playbackNotice = "Couldn’t load subtitles. Choose another file." }
         engine.selection = { [weak self] subtitle, value in
             guard let self, episode != nil else { return }
             var current = languages[title.id] ?? model.settings

@@ -32,6 +32,7 @@ struct EpisodeRow: View {
                         .overlay { Image(systemName: "play.circle.fill").font(.title2).shadow(radius: 4) }
                         .overlay(alignment: .bottom) { ProgressBar(fraction: history.fraction(episode.id)) }
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .availability(episode.file.availability)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(episode.numbers.lowerBound). \(episode.title ?? episode.code)").font(TypeScale.card)
                         if let duration = episode.file.duration {

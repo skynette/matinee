@@ -6,12 +6,24 @@ enum Motion {
 }
 
 struct CardPress: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @ReducedMotion private var reduced: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduced ? 0.96 : 1)
             .opacity(configuration.isPressed && reduced ? 0.72 : 1)
             .animation(reduced ? Motion.fade : configuration.isPressed ? .easeOut(duration: 0.12) : Motion.spring,
                        value: configuration.isPressed)
+    }
+}
+
+@propertyWrapper
+struct ReducedMotion: DynamicProperty {
+    @Environment(\.accessibilityReduceMotion) private var system
+    var wrappedValue: Bool {
+        #if DEBUG
+        system || ProcessInfo.processInfo.arguments.contains("-reduce-motion")
+        #else
+        system
+        #endif
     }
 }

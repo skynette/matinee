@@ -8,7 +8,7 @@ docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
 
 | Task | State | Commit | How it was checked |
 |---|---|---|---|
-| 1. Simulator playback | Awaiting Actions | feat: play an MKV through VLCKit on CI | Swift 6.2 on Linux passed 1 Core test. Both packages built, app and UI tests parsed, actionlint passed. Simulator selector and attachment exporter checked with sample inputs. |
+| 1. Simulator playback | Awaiting Actions | ab84c40 | Swift 6.2 on Linux passed 1 Core test. Both packages built, app and UI tests parsed, actionlint passed. Simulator selector and attachment exporter checked with sample inputs. |
 
 ## Workspace
 
@@ -16,6 +16,8 @@ docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Run 52873987750 passed Core but stopped during asset compilation. Leave the app icon setting empty until Task 12 supplies AppIcon. Save the large package cache after resolution so a failed test build can reuse it.
 
 - Use an asset named Ink for the launch colour. Exclude the Fixtures folder resource from Release and enforce this in the packaging job.
 - Start playback only once the drawable is in a window and has nonzero bounds. The counter reads the player's millisecond clock.

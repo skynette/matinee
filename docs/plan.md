@@ -86,7 +86,7 @@ func testVideoPlays() {
 
   If the simulator shows black while time advances, that is a video output fault, not a pass. Check that the drawable view has a non-zero size before `play()`, and turn on VLC logging to read the reason. If the simulator truly cannot draw VLC video, keep the time assertion, record it in `docs/STATUS.md` under "Only a real iPhone can confirm", and continue.
 
-- [ ] **Step 8: Commit** `feat: play an MKV through VLCKit on CI`.
+- [x] **Step 8: Commit** `feat: play an MKV through VLCKit on CI`.
 
 ---
 

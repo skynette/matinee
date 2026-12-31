@@ -17,16 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: swift test --package-path Packages/MatineeCore
 
   app:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: scripts/prepare-xcode.sh
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v5
+        id: packages
         with:
           path: SourcePackages
           key: vlckit-${{ env.VLC_VERSION }}
@@ -35,6 +36,11 @@ jobs:
           xcodebuild -resolvePackageDependencies -project Matinee.xcodeproj \
             -scheme Matinee -clonedSourcePackagesDirPath SourcePackages
           df -h
+      - uses: actions/cache/save@v5
+        if: steps.packages.outputs.cache-hit != 'true'
+        with:
+          path: SourcePackages
+          key: vlckit-${{ env.VLC_VERSION }}
       - name: Test on iPhone
         run: |
           set -eo pipefail
@@ -49,7 +55,7 @@ jobs:
         run: |
           xcrun xcresulttool export attachments --path build/Test.xcresult --output-path build/shots
           python3 scripts/export-screenshots.py build/shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: screenshots
@@ -60,9 +66,9 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: scripts/prepare-xcode.sh
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v5
         with:
           path: SourcePackages
           key: vlckit-${{ env.VLC_VERSION }}
@@ -84,7 +90,7 @@ jobs:
           size=$(stat -f%z Matinee-unsigned.ipa)
           echo "Unsigned IPA size is $size bytes"
           test "$size" -le 150000000
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ipa
           path: Matinee-unsigned.ipa

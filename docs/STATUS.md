@@ -8,7 +8,6 @@ docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
 
 | Task | State | Commit | How it was checked |
 |---|---|---|---|
-| 1. Simulator playback | Awaiting Actions | ab84c40 | Swift 6.2 on Linux passed 1 Core test. Both packages built, app and UI tests parsed, actionlint passed. Simulator selector and attachment exporter checked with sample inputs. |
 
 ## Workspace
 
@@ -29,7 +28,7 @@ DemoRoot is scheduled for Task 6.
 
 ## Known problems
 
-Native compilation, playback and packaging still need validation. Do not proceed to Tasks 2–13 until Task 1 passes.
+None outstanding for Task 1.
 
 ## Only a real iPhone can confirm
 

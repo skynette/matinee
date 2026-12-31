@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import sys
 
 directory = Path(sys.argv[1])
@@ -14,6 +15,9 @@ for test in manifest:
             continue
         if not name.lower().endswith(source.suffix.lower()):
             name += source.suffix
+        # Xcode 26 appends an index and UUID to the original XCTAttachment name.
+        stem = re.sub(r"_\d+_[0-9a-fA-F-]{36}$", "", Path(name).stem)
+        name = stem + source.suffix
         destination = directory / name
         if destination == source:
             continue

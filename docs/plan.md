@@ -369,7 +369,7 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 
 **Files:** `MatineeUI/Settings/SettingsView.swift`, `AboutView.swift`, `App/Keychain.swift`, `App/Assets.xcassets`, `scripts/make-icon.swift`.
 
-- [ ] **Step 1: Settings and About** to §8, §7 and §12. The key field hides its value once saved and offers Replace and Remove. The key never appears in a log or an error.
+- [x] **Step 1: Settings and About** to §8, §7 and §12. The key field hides its value once saved and offers Replace and Remove. The key never appears in a log or an error.
 - [ ] **Step 2: Icon.** `scripts/make-icon.swift` draws it with CoreGraphics, run on the macOS runner by a manual workflow job, and the 1024 px PNG is committed. Look at it at 60 px too.
 - [ ] **Step 3: UI tests with screenshots:** Settings, About, removing a source asks first and keeps the files on disk.
 - [ ] **Step 4: Commit** `feat: settings, credits and icon`.

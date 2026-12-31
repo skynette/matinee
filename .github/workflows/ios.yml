@@ -26,6 +26,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: scripts/prepare-xcode.sh
+      - name: Render icon
+        id: render
+        if: github.event_name == 'workflow_dispatch' || hashFiles('App/Assets.xcassets/AppIcon.appiconset/Icon.png') == ''
+        run: |
+          swift scripts/make-icon.swift
+          echo "generated=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'workflow_dispatch' || steps.render.outputs.generated == 'yes'
+        with:
+          name: icon
+          path: App/Assets.xcassets/AppIcon.appiconset/Icon.png
       - uses: actions/cache/restore@v5
         id: packages
         with:
@@ -68,6 +79,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: scripts/prepare-xcode.sh
+      - name: Render icon
+        if: github.event_name == 'workflow_dispatch' || hashFiles('App/Assets.xcassets/AppIcon.appiconset/Icon.png') == ''
+        run: swift scripts/make-icon.swift
       - uses: actions/cache/restore@v5
         with:
           path: SourcePackages

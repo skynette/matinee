@@ -34,6 +34,7 @@ public struct LibraryActions {
     public var markUnwatched: (VideoID) -> Void = { _ in }
     public var checkTMDBKey: (String) async -> KeyCheck = { _ in .offline }
     public var saveSettings: (AppSettings) -> Void = { _ in }
+    public var removeKey: () -> Void = {}
     public var clearImages: () -> Void = {}
     public var openSettings: () -> Void = {}
     public init() {}

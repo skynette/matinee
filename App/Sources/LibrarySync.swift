@@ -22,6 +22,7 @@ extension AppModel {
             }
         }
         #endif
+        readKey()
         photos.changed = { [weak self] in Task { await self?.rescan() } }
         model.sources = sources.map { .init(id: $0.id, name: $0.name, count: 0, state: .scanning) }
         if !files.isEmpty { await publish(files, refreshImages: true) }

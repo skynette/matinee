@@ -32,3 +32,52 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    func readKey() {
+        guard !sources.contains(where: \.fixture) else { return }
+        do {
+            if let key = try Keychain.read() {
+                model.hasKey = true
+                client = TMDBClient(key: key, http: MetadataHTTP())
+            }
+        } catch { model.notice = .message("Unlock your phone to use saved artwork settings.") }
+    }
+
+    func configureSettings(_ actions: inout LibraryActions) {
+        actions.saveSettings = { [self] settings in
+            model.settings = settings
+            Task {
+                do { try await store.save("settings.json", settings) }
+                catch { model.notice = .message("Couldn't save settings. Check free space and retry.") }
+            }
+        }
+        actions.removeKey = { [self] in
+            do {
+                try Keychain.write("")
+                model.hasKey = false
+                model.keyCheck = nil
+                client = nil
+                metadataTask?.cancel()
+            } catch { model.notice = .message("Couldn't remove the key. Unlock your phone and retry.") }
+        }
+        actions.checkTMDBKey = { [self] key in
+            let candidate = TMDBClient(key: key, http: MetadataHTTP())
+            do {
+                try await candidate.check()
+                try Keychain.write(key)
+                model.hasKey = true
+                client = candidate
+                model.keyCheck = .valid
+                await enrich()
+                return .valid
+            } catch TMDBError.badKey {
+                model.keyCheck = .badKey
+                return .badKey
+            } catch {
+                model.keyCheck = .offline
+                return .offline
+            }
+        }
+    }
+}

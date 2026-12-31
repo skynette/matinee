@@ -38,6 +38,9 @@ public struct RootView: View {
                                 .navigationDestination(for: DetailTarget.self) { details($0) }
                         }
                     }
+                    Tab("Settings", systemImage: "gearshape") {
+                        NavigationStack { SettingsView(model: model, actions: actions) }
+                    }
                 }
             }
         }

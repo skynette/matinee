@@ -39,6 +39,7 @@ import os
     var actions: LibraryActions {
         var result = LibraryActions()
         configureSources(&result)
+        configureSettings(&result)
         result.clearImages = { [self] in
             Task {
                 do {

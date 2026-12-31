@@ -104,6 +104,7 @@ enum FixtureFiles {
                                         appropriateFor: nil, create: true)
         let directory = documents.appending(path: "Fixtures", directoryHint: .isDirectory)
         if !manager.fileExists(atPath: directory.path) {
+            if ProcessInfo.processInfo.arguments.contains("-require-existing") { throw CocoaError(.fileNoSuchFile) }
             try manager.copyItem(at: bundle, to: directory)
         }
         return directory

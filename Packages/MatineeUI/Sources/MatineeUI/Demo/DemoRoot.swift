@@ -38,6 +38,12 @@ public struct DemoRoot: View {
         value.progress = { id, position, duration, end in
             model.history.note(id, position: position, duration: duration, at: Date(), reachedEnd: end)
         }
+        value.saveSettings = { model.settings = $0 }
+        value.removeSource = { id in
+            model.sources.removeAll { $0.id == id }
+            model.library.titles.removeAll { $0.files.first?.source == id }
+        }
+        value.checkTMDBKey = { _ in model.keyCheck = .offline; return .offline }
         return value
     }
 }

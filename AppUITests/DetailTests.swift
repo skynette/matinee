@@ -22,7 +22,9 @@ final class DetailTests: XCTestCase {
         app.buttons["Mark as watched"].tap()
         XCTAssertEqual(episode.value as? String, "Watched")
         attachScreenshot("episode-watched")
-        app.swipeDown()
+        // A downward swipe at the top dismisses the zoomed detail page.
+        if !play.isHittable { app.swipeDown() }
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
         XCTAssertEqual(play.label, "Play S1 E5")
     }
 

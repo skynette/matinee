@@ -379,9 +379,9 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 ### Task 13: Picture in Picture, access, and the final pass
 
 - [x] **Step 1: Picture in Picture** for both engines, following the sample in `docs/reference/vlckit/`. The button hides when it is not available. The simulator may not support it; if so, list it under "Only a real iPhone can confirm".
-- [ ] **Step 2: Access pass.** Run `app.performAccessibilityAudit()` in the UI tests for Home, Details, Search, Settings and Player, and fix what it finds. Test Reduce Motion through a launch argument.
+- [x] **Step 2: Access pass.** Run `app.performAccessibilityAudit()` in the UI tests for Home, Details, Search, Settings and Player, and fix what it finds. Test Reduce Motion through a launch argument.
 - [x] **Step 3: Every row of the §9 table** has either a test or a line in `docs/STATUS.md` saying why it needs a real iPhone.
-- [ ] **Step 4: Fresh review.** Reread `docs/spec.md` from the top against the running screenshots, section by section. List every gap, then close them. Then review the whole diff for races around the player closing, unbalanced security-scope calls, main-thread file work and swallowed errors.
+- [x] **Step 4: Fresh review.** Reread `docs/spec.md` from the top against the running screenshots, section by section. List every gap, then close them. Then review the whole diff for races around the player closing, unbalanced security-scope calls, main-thread file work and swallowed errors.
 - [x] **Step 5: README.** What it is, three simulator screenshots with demo data, how to build with Xcode, how to install the `.ipa` with a free Apple ID and that it expires after 7 days, the TMDB key, credits and licences.
 - [ ] **Step 6: Final run.** All three jobs green on the last commit. Download the `.ipa` and confirm its size and contents. Finish `docs/STATUS.md`, including a 10-minute check list for the owner's iPhone: 10-bit HEVC playback and heat, Picture in Picture, lock-screen controls, phone call during a film, a folder under "On My iPhone", an iCloud file, a large real library.
 - [ ] **Step 7: Open the pull request** to `main`: what it does, how it was checked with the run link, where to look closely (`VLCEngine`, `FolderSource`, `FilenameParser`), and what is still unconfirmed.

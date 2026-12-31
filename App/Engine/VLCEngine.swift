@@ -201,7 +201,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     }
     var subtitleError: (() -> Void)?
     func setFill(_ fill: Bool) { player.videoFitMode = fill ? .larger : .smaller }
-    func setVolume(_ value: Double) { player.audio.volume = Int32(value * 100) }
+    func setVolume(_ value: Double) { player.audio?.volume = Int32(value * 100) }
     func setSubtitleScale(_ value: Float) {
         scale = value
         if opened { player.currentSubTitleFontScale = value }

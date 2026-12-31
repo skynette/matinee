@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Task 9 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
+**Now:** Task 10 on feat/v1. Check the latest Actions head and inspect screenshots before ticking native checks. See docs/plan.md for remaining steps.
 
 ## Tasks
 
@@ -14,7 +14,8 @@
 | 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
 | 7. Details and Search | In progress | 7b26aeb | 18 Core tests passed. Native review pending. |
 | 8. Player controls | Native checks pending | 354073d | 20 Core tests passed including clock, stacked seeks, scrubber and next episode rules. |
-| 9. Playback engines | Native checks pending | feat: play with VLCKit and AVPlayer | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
+| 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
+| 10. Folders and Photos | Native checks pending | feat: watch from folders and Photos without copying | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
 
 ## Workspace
 
@@ -22,6 +23,8 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Hold a lease on the selected folder while scanning, downloading or playing. Handle limited Photos by rescanning the authorised subset. Return to booting after package restore because pre-boot increased cache time.
 
 - Keep fixture progress separate in Application Support. Only clear the test history when launched with -fresh.
 
@@ -51,7 +54,7 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
-Run 52881518862 passed Details, Search and Home. Screenshot upload rejected quoted diagnostic names. Start the demo near the end directly to avoid the finished rule and rotate before tapping Play. Rerun and inspect.
+Run 52883355499 stopped at a Swift optional audio property. Use optional chaining for VLCAudio. Run 52881518862 passed Details, Search and Home. Screenshot upload rejected quoted diagnostic names. Start the demo near the end directly to avoid the finished rule and rotate before tapping Play. Rerun and inspect.
 
 ## Only a real iPhone can confirm
 

@@ -345,9 +345,9 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 @MainActor protocol VideoSource { var id: SourceID { get }; func scan() async throws -> [MediaFile] }
 ```
 
-- [ ] **Step 1: `ScanDiff` tests.** A removed file disappears. **Files of an unavailable source stay, marked `sourceMissing`.** `added` dates and durations of known files survive a rescan.
-- [ ] **Step 2: `FolderSource`.** §3 rules. Walks the folder off the main thread with a `FileManager` enumerator, skips packages, reports in batches of 50 so Home fills as it scans, recognises iCloud placeholders through `ubiquitousItemDownloadingStatus`. A stale bookmark is renewed when it still resolves. Picking a folder already covered by another source shows "That folder is already here." instead of listing everything twice.
-- [ ] **Step 3: `PhotosSource`.** Read access, limited access handled, updates through `PHPhotoLibraryChangeObserver`, network access allowed for iCloud videos.
+- [x] **Step 1: `ScanDiff` tests.** A removed file disappears. **Files of an unavailable source stay, marked `sourceMissing`.** `added` dates and durations of known files survive a rescan.
+- [x] **Step 2: `FolderSource`.** §3 rules. Walks the folder off the main thread with a `FileManager` enumerator, skips packages, reports in batches of 50 so Home fills as it scans, recognises iCloud placeholders through `ubiquitousItemDownloadingStatus`. A stale bookmark is renewed when it still resolves. Picking a folder already covered by another source shows "That folder is already here." instead of listing everything twice.
+- [x] **Step 3: `PhotosSource`.** Read access, limited access handled, updates through `PHPhotoLibraryChangeObserver`, network access allowed for iCloud videos.
 - [ ] **Step 4: `AppModel`** wires sources, store, TMDB and engines into `LibraryModel`, `LibraryActions` and `PlayerHost`. The cached library shows at once on launch; rescanning happens behind it, and again on returning to the foreground after more than 60 seconds.
 - [ ] **Step 5: Reconnect test.** Launch argument `-fixtures-missing` makes the fixture folder fail to resolve after a first good scan. Assert the titles remain, the notice from §9 shows, and progress is unchanged after reconnecting.
 - [ ] **Step 6: Commit** `feat: watch from folders and Photos without copying`.

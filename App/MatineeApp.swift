@@ -5,9 +5,23 @@ import SwiftUI
 @main
 struct MatineeApp: App {
     @State private var app = AppModel()
+    @Environment(\.scenePhase) private var phase
+    @State private var background: Date?
+    @State private var loaded = false
     private var library: some View {
         RootView(model: app.model, actions: app.actions, artwork: app.artwork, player: app.player)
-            .task { await app.start() }
+            .task {
+                guard !loaded else { return }
+                loaded = true
+                await app.loadLibrary()
+            }
+            .onChange(of: phase) { _, value in
+                if value == .background { background = Date() }
+                if value == .active, let start = background {
+                    background = nil
+                    if Date().timeIntervalSince(start) > 60 { Task { await app.rescan() } }
+                }
+            }
     }
 
     var body: some Scene {

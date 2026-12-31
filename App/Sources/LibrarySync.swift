@@ -1,0 +1,167 @@
+import MatineeCore
+import MatineeUI
+import Photos
+import PhotosUI
+import SwiftUI
+import UIKit
+
+extension AppModel {
+    func loadLibrary() async {
+        model.history = await store.load("progress.json", default: WatchHistory())
+        model.settings = await store.load("settings.json", default: AppSettings())
+        sources = await store.load("sources.json", default: [SavedSource]())
+        files = await store.load("library-cache.json", default: [MediaFile]())
+        let warning = await store.lastError
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-fixtures") {
+            sources = [SavedSource(id: SourceID(raw: "fixtures"), name: "Fixtures")]
+            if args.contains("-fresh") {
+                model.history = WatchHistory()
+                files = []
+            }
+        }
+        #endif
+        photos.changed = { [weak self] in Task { await self?.rescan() } }
+        model.sources = sources.map { .init(id: $0.id, name: $0.name, count: 0, state: .scanning) }
+        if !files.isEmpty { model.library = await Self.build(files, info) }
+        await rescan()
+        if let warning { model.notice = .message(warning) }
+    }
+
+    nonisolated static func build(_ files: [MediaFile], _ info: [TitleID: TitleInfo]) async -> Library {
+        LibraryBuilder.build(files: files, info: info)
+    }
+
+    func rescan() async {
+        guard !model.isScanning else { pendingScan = true; return }
+        model.isScanning = true
+        repeat {
+            pendingScan = false
+            await scanSources()
+        } while pendingScan
+        model.isScanning = false
+    }
+
+    private func scanSources() async {
+        model.notice = nil
+        var incoming: [MediaFile] = []
+        var unavailable = Set<SourceID>()
+        var summaries: [SourceSummary] = []
+        var freshFolders = [SourceID: URL]()
+        let known = Set(files.map(\.id))
+        partialFiles = []
+        for var source in sources {
+            let id = source.id
+            var state = SourceSummary.State.available
+            var count = 0
+            do {
+                let scanned: [MediaFile]
+                if source.isPhotos {
+                    scanned = try await photos.scan()
+                    if photos.status == .limited { state = .limited }
+                } else {
+                    let root: URL
+                    #if DEBUG
+                    if source.fixture {
+                        root = try await FixtureFiles.directory()
+                        if ProcessInfo.processInfo.arguments.contains("-fixtures-missing"), !files.isEmpty, !reconnected {
+                            throw CocoaError(.fileReadNoPermission)
+                        }
+                    } else { root = try source.resolve() }
+                    #else
+                    root = try source.resolve()
+                    #endif
+                    if let index = sources.firstIndex(where: { $0.id == id }), !pendingScan { sources[index] = source }
+                    freshFolders[id] = root
+                    scanned = try await FolderSource(id: id, url: root) { [weak self] batch in
+                        guard let self else { return }
+                        partialFiles.append(contentsOf: batch.filter { !known.contains($0.id) })
+                        if !partialFiles.isEmpty, partialFiles.count <= 50 || partialFiles.count.isMultiple(of: 500) {
+                            model.library = await Self.build(files + partialFiles, info)
+                        }
+                    }.scan()
+                }
+                count = scanned.count
+                incoming += scanned
+                if count == 0 && !source.isPhotos { model.notice = .empty(source.name) }
+            } catch {
+                if source.isPhotos {
+                    state = .denied
+                    model.notice = .photosOff
+                } else {
+                    state = .missing
+                    unavailable.insert(id)
+                    count = files.filter { $0.source == id }.count
+                    model.notice = .unavailable(id, source.name)
+                }
+            }
+            summaries.append(SourceSummary(id: id, name: source.name, count: count, state: state))
+        }
+        if pendingScan { return }
+        folders = freshFolders
+        files = ScanDiff.merge(old: files, new: incoming, unavailable: unavailable)
+        partialFiles = []
+        model.sources = summaries
+        model.library = await Self.build(files, info)
+        await persistSources()
+        await enrich()
+    }
+
+    func persistSources() async {
+        do {
+            try await store.save("sources.json", sources)
+            try await store.save("library-cache.json", files)
+        } catch { model.notice = .message("Couldn’t save the library. Check free space and rescan.") }
+    }
+
+    func pick(_ reconnect: SourceID? = nil) async {
+        #if DEBUG
+        if reconnect?.raw == "fixtures" {
+            reconnected = true
+            await rescan()
+            return
+        }
+        #endif
+        guard let url = await picker.pick() else { return }
+        do {
+            let scope = FolderAccess(url)
+            let path = url.standardizedFileURL.pathComponents
+            for (id, folder) in folders where id != reconnect {
+                let other = folder.standardizedFileURL.pathComponents
+                if path.starts(with: other) || other.starts(with: path) { model.notice = .duplicate; return }
+            }
+            let source = SavedSource(id: reconnect ?? SourceID(raw: UUID().uuidString),
+                                     name: url.lastPathComponent, bookmark: try scope.bookmark())
+            if let position = sources.firstIndex(where: { $0.id == reconnect }) { sources[position] = source }
+            else { sources.append(source) }
+            await rescan()
+        } catch { model.notice = .message("Couldn’t remember this folder. Choose it again.") }
+    }
+
+    func usePhotos() async {
+        _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        if !sources.contains(where: \.isPhotos) { sources.append(.photos) }
+        await rescan()
+    }
+
+    func configureSources(_ result: inout LibraryActions) {
+        result.addFolder = { Task { await self.pick() } }
+        result.reconnect = { id in Task { await self.pick(id) } }
+        result.rescan = { await self.rescan() }
+        result.usePhotos = { Task { await self.usePhotos() } }
+        result.choosePhotos = {
+            if let controller = FolderPicker.presenter {
+                PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: controller)
+            }
+        }
+        result.openSettings = {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        }
+        result.removeSource = { [self] id in
+            if id == SavedSource.photos.id { photos.stop() }
+            sources.removeAll { $0.id == id }
+            Task { await self.rescan() }
+        }
+    }
+}

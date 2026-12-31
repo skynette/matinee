@@ -196,7 +196,7 @@ public enum HomeFilter: Sendable { case all, shows, movies }
 public actor JSONStore { public init(directory: URL); public func load<T: Codable & Sendable>(_: String, default: T) -> T; public func save<T: Codable & Sendable>(_: String, _ value: T) throws }
 ```
 
-- [ ] **Step 1: Write tests, then implement.** Assertions:
+- [x] **Step 1: Write tests, then implement.** Assertions:
   - A 3,600 s video at 29 s is not started; at 30 s it is. A 200 s video at 10 s is started.
   - At 95% it is finished, and `startPosition` is 0. At 100 s of 3,600 it is 97. It is never negative.
   - Duration 0 or not a number is ignored and does not wipe an earlier record.
@@ -204,7 +204,7 @@ public actor JSONStore { public init(directory: URL); public func load<T: Codabl
   - A show appears once in Continue Watching however many episodes were started, and leaves when everything is finished.
   - **A record saved, then read by a new `JSONStore` on the same folder, is identical.** A corrupt file returns the default and leaves a `.corrupt` file behind.
   - Empty rows are absent. A genre with 3 titles is absent, with 4 it is present.
-- [ ] **Step 2: Commit** `feat: remember progress and build the home feed`.
+- [x] **Step 2: Commit** `feat: remember progress and build the home feed`.
 
 ---
 

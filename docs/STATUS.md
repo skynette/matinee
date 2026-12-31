@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Tasks 1–3 complete on feat/v1. Next is Task 4. Check the latest Actions run for this branch.
+**Now:** Tasks 1–4 implemented on feat/v1. Next is Task 5. Check the latest Actions run for this branch.
 
 ## Tasks
 
@@ -8,7 +8,8 @@
 |---|---|---|---|
 | 1. Simulator playback | Done | f949b5d | [Run 52874960601](https://github.com/skynette/matinee/actions/runs/52874960601) passed all 3 jobs. Verified colour pattern and timecode on iPhone 17 Pro Max with elapsed time 3 s. IPA 18,618,326 bytes, embedded framework, no Fixtures or signatures. |
 | 2. Filename parser | Done | 927b07b | 4 Swift tests passed including 17 filename cases and 7 safety cases. |
-| 3. Library and subtitles | Done | see git log for Task 3 | 8 tests passed. 5,000-file grouping took 0.252 s on Linux after compiling season expressions once. |
+| 3. Library and subtitles | Done | 276be19 | 8 tests passed. 5,000-file grouping took 0.252 s on Linux after compiling season expressions once. |
+| 4. Progress, storage and home feed | Done | see git log for Task 4 | 12 tests passed including fresh-store reads and corrupt backup recovery. |
 
 ## Workspace
 
@@ -16,6 +17,8 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Specials stay out of automatic play when a show has regular seasons. Recent titles are capped at 20. Photos appear only in Your videos.
 
 - Break size ties by source and relative path for repeatable selection. Use decimal KB and MB thresholds.
 

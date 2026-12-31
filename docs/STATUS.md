@@ -18,6 +18,7 @@ docs/spec.md, docs/plan.md and the VLCKit 4 headers before continuing.
 ## Decisions
 
 - Run 52873987750 passed Core but stopped during asset compilation. Leave the app icon setting empty until Task 12 supplies AppIcon. Save the large package cache after resolution so a failed test build can reuse it.
+- Run 52874457732 compiled both targets and copied VLCKit.framework, then failed on a second copy of a nonexistent bare VLCKit file. Rely on SwiftPM for embedding and check the packaged binary in CI.
 
 - Use an asset named Ink for the launch colour. Exclude the Fixtures folder resource from Release and enforce this in the packaging job.
 - Start playback only once the drawable is in a window and has nonzero bounds. The counter reads the player's millisecond clock.

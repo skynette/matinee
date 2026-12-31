@@ -58,7 +58,7 @@ targets:
       - package: MatineeUI
       - package: VLCKit
         product: VLCKit
-        embed: true
+        # SwiftPM embeds the XCFramework. An extra copy phase looks for a bare "VLCKit" file.
     scheme:
       testTargets:
         - MatineeUITests

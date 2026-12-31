@@ -16,7 +16,8 @@ struct HeroView: View {
             Text(title.name).font(TypeScale.hero).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader).accessibilityIdentifier("hero.title")
             if !title.facts.isEmpty {
-                Text(title.facts).font(TypeScale.body).foregroundStyle(Color.paper)
+                Text(title.facts.replacingOccurrences(of: "  ·  ", with: type.isAccessibilitySize ? "  " : "  ·  "))
+                    .font(TypeScale.body).foregroundStyle(Color.paper).multilineTextAlignment(.center)
             }
             let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
             layout {

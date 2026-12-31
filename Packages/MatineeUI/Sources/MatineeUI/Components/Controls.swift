@@ -25,6 +25,7 @@ struct MainButton: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.headline).multilineTextAlignment(.center)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.horizontal, 8)
                 .foregroundStyle(secondary ? Color.paper : .ink)

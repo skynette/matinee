@@ -19,6 +19,8 @@
 
 ## Decisions
 
+- Core-only pushes use local Swift Testing and the Linux job. New pushes cancel superseded macOS runs. Only completed runs with reviewed screenshots count for UI validation.
+
 - Reuse expired metadata during temporary network errors and retry later. No live key is needed for tests.
 
 - Specials stay out of automatic play when a show has regular seasons. Recent titles are capped at 20. Photos appear only in Your videos.
@@ -40,9 +42,8 @@
 This machine lacks the managed SwiftUI preview compiler volume and exposes only SSH. Use the same DemoRoot in simulator tests for small and large iPhones. Live preview remains unverified.
 
 ## Known problems
- \nTask 6 in progress. Home and Welcome under simulator review. Details, tabs and playback arrive in later tasks.
 
-None outstanding for Task 1.
+Task 6 in progress. Run 52878319252 passed Home, Welcome and smoke. Reviewed six captures. Adjusting text and checking compact layout. Details, tabs and playback arrive in later tasks.
 
 ## Only a real iPhone can confirm
 

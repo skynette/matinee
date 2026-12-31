@@ -255,12 +255,12 @@ public struct DemoRoot: View { public init() }                 // runs with no a
 
 `AppSettings`, `SourceSummary`, `Notice` and `KeyCheck` are Codable or plain values in `MatineeCore/Settings.swift`, with fields for exactly what §8 Settings and §9 list.
 
-- [ ] **Step 1: Demo data.** 3 invented shows with 2 seasons each, 8 invented films, 3 clips, 4 items part watched. Demo artwork is drawn in SwiftUI: a different composition of shapes, light and colour per title, good enough to judge the design. No photos and no downloads.
-- [ ] **Step 2: Build tokens, components, Welcome and Home** to §8, motion included.
+- [x] **Step 1: Demo data.** 3 invented shows with 2 seasons each, 8 invented films, 3 clips, 4 items part watched. Demo artwork is drawn in SwiftUI: a different composition of shapes, light and colour per title, good enough to judge the design. No photos and no downloads.
+- [x] **Step 2: Build tokens, components, Welcome and Home** to §8, motion included.
 - [ ] **Step 3: Show it in the iPhone preview.** Ask for a live preview of `DemoRoot`. Look at it at a small and a large iPhone size, scroll every row, press cards. Record what the preview cannot draw under "Preview limits found".
 - [ ] **Step 4: Judge it as a designer would, and fix it.** Check: does the hero sell the title; is text readable over the brightest demo artwork; are rows aligned to the 16-point margin; does the next card peek in at the right edge; is amber used only where §8 allows; does anything flash or jump on load. Do at least two rounds.
-- [ ] **Step 5: Add UI tests** `testHome`, `testWelcome` with launch arguments `-demo` and `-demo-empty`, with screenshots, and also Home at accessibility text size 3. Push, download, look, fix.
-- [ ] **Step 6: Commit** `feat: home screen and design system`.
+- [x] **Step 5: Add UI tests** `testHome`, `testWelcome` with launch arguments `-demo` and `-demo-empty`, with screenshots, and also Home at accessibility text size 3. Push, download, look, fix.
+- [x] **Step 6: Commit** `feat: home screen and design system`.
 
 ---
 

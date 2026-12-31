@@ -12,6 +12,8 @@ struct MatineeApp: App {
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("-smoke") {
                     SmokePlayer()
+                } else if ProcessInfo.processInfo.arguments.contains("-demo-compact") {
+                    DemoRoot().frame(width: 375, height: 667).clipped()
                 } else if ProcessInfo.processInfo.arguments.contains("-demo") {
                     DemoRoot()
                 } else if ProcessInfo.processInfo.arguments.contains("-demo-empty") {

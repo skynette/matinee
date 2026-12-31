@@ -13,10 +13,18 @@ final class HomeTests: XCTestCase {
         app.buttons["Movies"].tap()
         app.swipeUp()
         attachScreenshot("home-rows")
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Your videos"].exists)
+        let videos = app.staticTexts["Your videos"]
+        for _ in 0..<6 where !videos.isHittable { app.swipeUp() }
+        XCTAssertTrue(videos.isHittable)
         attachScreenshot("home-clips")
+    }
+
+    @MainActor func testCompactLayout() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo-compact"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 10))
+        attachScreenshot("home-compact")
     }
 
     @MainActor func testWelcome() {

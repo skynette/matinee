@@ -36,9 +36,13 @@ struct ArtworkView: View {
             .clipped()
             .overlay(alignment: .bottomLeading) {
                 if overlayTitle && (provider is DemoArtwork || title.poster == nil || image == nil) {
-                    LinearGradient(colors: [.clear, .black.opacity(0.88)], startPoint: .top, endPoint: .bottom)
-                    Text(title.name).font(.headline.weight(.heavy)).lineLimit(3)
-                        .multilineTextAlignment(.leading).padding(10)
+                    ZStack(alignment: .bottomLeading) {
+                        LinearGradient(colors: [.clear, .clear, .black.opacity(0.92)],
+                                       startPoint: .top, endPoint: .bottom)
+                        Text(title.name).font(.headline.weight(.heavy)).lineLimit(3)
+                            .multilineTextAlignment(.leading).padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
         }

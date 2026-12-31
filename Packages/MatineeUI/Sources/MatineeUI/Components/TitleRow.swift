@@ -43,6 +43,7 @@ struct WideCard: View {
 }
 
 struct TitleRow: View {
+    @Environment(\.dynamicTypeSize) private var type
     let row: HomeRow
     let width: CGFloat
     let artwork: any ArtworkProviding
@@ -56,13 +57,13 @@ struct TitleRow: View {
                     if case .continueWatching(let items) = row {
                         ForEach(items) { item in
                             Button { actions.play(item.video, false) } label: {
-                                WideCard(item: item, artwork: artwork).frame(width: width * 0.56)
+                                WideCard(item: item, artwork: artwork).frame(width: width * (type.isAccessibilitySize ? 0.76 : 0.56))
                             }.accessibilityIdentifier("continue.\(item.title.name)")
                         }
                     } else {
                         ForEach(row.titles) { title in
                             Button { select(title) } label: {
-                                PosterCard(title: title, artwork: artwork).frame(width: width * 0.32)
+                                PosterCard(title: title, artwork: artwork).frame(width: width * (type.isAccessibilitySize ? 0.60 : 0.32))
                             }
                             .accessibilityLabel(title.name)
                             .accessibilityIdentifier("\(row.id).\(title.name)")

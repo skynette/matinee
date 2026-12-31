@@ -75,7 +75,7 @@ struct NoticeBar: View {
             case .empty(let name):
                 Text("No videos in '\(name)'.")
                 Button("Choose another folder", action: actions.addFolder)
-            case .scanIssue(_, let name, let state):
+            case .scanIssue(let name, let state):
                 VStack(alignment: .leading, spacing: 8) {
                     Text(name).font(TypeScale.card)
                     Text(state.scanExplanation).fixedSize(horizontal: false, vertical: true)

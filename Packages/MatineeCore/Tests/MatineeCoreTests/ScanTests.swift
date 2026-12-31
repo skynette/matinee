@@ -40,3 +40,10 @@ import Testing
     }
     #expect(!VideoFileFilter.isSubtitle(name: "Clip.mkv"))
 }
+
+@Test func scanFeedbackOnHome() {
+    #expect(SourceSummary.State.empty.folderNotice("Films") == .empty("Films"))
+    #expect(SourceSummary.State.available.folderNotice("Films") == nil)
+    #expect(SourceSummary.State.providerLocation.folderNotice("Files location") == .scanIssue("Files location", .providerLocation))
+    #expect(SourceSummary.State.partial.folderNotice("Shows") == .scanIssue("Shows", .partial))
+}

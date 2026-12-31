@@ -100,8 +100,7 @@ extension AppModel {
                         // Preserve any cached items that couldn't be enumerated during this pass.
                         unavailable.insert(id)
                     }
-                    if state == .empty { model.notice = .empty(source.name) }
-                    else if state != .available { model.notice = .scanIssue(id, source.name, state) }
+                    if let notice = state.folderNotice(source.name) { model.notice = notice }
                 }
                 count = scanned.count
                 incoming += scanned

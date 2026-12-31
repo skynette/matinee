@@ -22,3 +22,13 @@ public struct FolderReport: Sendable {
         return otherFiles > 0 ? .noMatches : .empty
     }
 }
+
+extension SourceSummary.State {
+    public func folderNotice(_ name: String) -> Notice? {
+        switch self {
+        case .empty: .empty(name)
+        case .noMatches, .providerLocation, .partial: .scanIssue(name, self)
+        case .available, .missing, .limited, .denied, .scanning: nil
+        }
+    }
+}

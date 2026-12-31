@@ -21,6 +21,7 @@ public struct SourceSummary: Identifiable, Sendable, Equatable {
 }
 
 public enum Notice: Sendable, Equatable {
+    case scanIssue(String, SourceSummary.State)
     case unavailable(SourceID, String), empty(String), photosOff, duplicate, message(String)
 }
 

@@ -17,7 +17,7 @@
 | 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
 | 10. Folders and Photos | Native checks pending | 1d01beb | 21 Core tests passed, including ScanDiff. Added a reconnect UI test and cached library startup. |
 | 11. Video artwork | Native checks pending | d828bde | Added a UI check for both red and green fixture bars on Home without a key. |
-| 12. Settings and About | Native checks pending | feat: settings, credits and icon | Keychain, controls, notices, source removal and icon renderer added. Download and commit the rendered icon after inspection. |
+| 12. Settings and About | Native checks pending | a330ab2 | Keychain, controls, notices and source removal. Run 52884845037 rendered the 1024 px icon with CoreGraphics. Checked the original and a 60 px thumbnail. |
 
 ## Workspace
 

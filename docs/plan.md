@@ -348,9 +348,9 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 - [x] **Step 1: `ScanDiff` tests.** A removed file disappears. **Files of an unavailable source stay, marked `sourceMissing`.** `added` dates and durations of known files survive a rescan.
 - [x] **Step 2: `FolderSource`.** §3 rules. Walks the folder off the main thread with a `FileManager` enumerator, skips packages, reports in batches of 50 so Home fills as it scans, recognises iCloud placeholders through `ubiquitousItemDownloadingStatus`. A stale bookmark is renewed when it still resolves. Picking a folder already covered by another source shows "That folder is already here." instead of listing everything twice.
 - [x] **Step 3: `PhotosSource`.** Read access, limited access handled, updates through `PHPhotoLibraryChangeObserver`, network access allowed for iCloud videos.
-- [ ] **Step 4: `AppModel`** wires sources, store, TMDB and engines into `LibraryModel`, `LibraryActions` and `PlayerHost`. The cached library shows at once on launch; rescanning happens behind it, and again on returning to the foreground after more than 60 seconds.
+- [x] **Step 4: `AppModel`** wires sources, store, TMDB and engines into `LibraryModel`, `LibraryActions` and `PlayerHost`. The cached library shows at once on launch; rescanning happens behind it, and again on returning to the foreground after more than 60 seconds.
 - [ ] **Step 5: Reconnect test.** Launch argument `-fixtures-missing` makes the fixture folder fail to resolve after a first good scan. Assert the titles remain, the notice from §9 shows, and progress is unchanged after reconnecting.
-- [ ] **Step 6: Commit** `feat: watch from folders and Photos without copying`.
+- [x] **Step 6: Commit** `feat: watch from folders and Photos without copying`.
 
 ---
 
@@ -361,7 +361,7 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 - [x] **Step 1: Pipeline.** Order: memory, disk, TMDB image, video frame, nothing (`ArtworkView` then draws its gradient). At most two frame grabs at once, visible cards first, cancelled when a card scrolls away, 15-second limit each, paused while a video plays. Disk cache at most 500 MB, oldest used out first. Images are decoded at display size, off the main thread. A frame that is nearly all black is retried once at 50%.
 - [x] **Step 2: `VLCProbe`** reads lengths in the background, one at a time, and stores them on the file.
 - [ ] **Step 3: UI test** `-fixtures` without a key: Home shows frames from the clips. Screenshot, look, fix.
-- [ ] **Step 4: Commit** `feat: artwork from TMDB and video frames`.
+- [x] **Step 4: Commit** `feat: artwork from TMDB and video frames`.
 
 ---
 
@@ -370,9 +370,9 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 **Files:** `MatineeUI/Settings/SettingsView.swift`, `AboutView.swift`, `App/Keychain.swift`, `App/Assets.xcassets`, `scripts/make-icon.swift`.
 
 - [x] **Step 1: Settings and About** to §8, §7 and §12. The key field hides its value once saved and offers Replace and Remove. The key never appears in a log or an error.
-- [ ] **Step 2: Icon.** `scripts/make-icon.swift` draws it with CoreGraphics, run on the macOS runner by a manual workflow job, and the 1024 px PNG is committed. Look at it at 60 px too.
+- [x] **Step 2: Icon.** `scripts/make-icon.swift` draws it with CoreGraphics, run on the macOS runner by a manual workflow job, and the 1024 px PNG is committed. Look at it at 60 px too.
 - [ ] **Step 3: UI tests with screenshots:** Settings, About, removing a source asks first and keeps the files on disk.
-- [ ] **Step 4: Commit** `feat: settings, credits and icon`.
+- [x] **Step 4: Commit** `feat: settings, credits and icon`.
 
 ---
 

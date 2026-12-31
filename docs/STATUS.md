@@ -1,13 +1,14 @@
 # Status
 
-**Now:** Tasks 1–2 complete on feat/v1. Next is Task 3 in docs/plan.md.
+**Now:** Tasks 1–3 complete on feat/v1. Next is Task 4. Check the latest Actions run for this branch.
 
 ## Tasks
 
 | Task | State | Commit | How it was checked |
 |---|---|---|---|
 | 1. Simulator playback | Done | f949b5d | [Run 52874960601](https://github.com/skynette/matinee/actions/runs/52874960601) passed all 3 jobs. Verified colour pattern and timecode on iPhone 17 Pro Max with elapsed time 3 s. IPA 18,618,326 bytes, embedded framework, no Fixtures or signatures. |
-| 2. Filename parser | Done | see git log for Task 2 | 4 Swift tests passed including 17 filename cases and 7 safety cases. |
+| 2. Filename parser | Done | 927b07b | 4 Swift tests passed including 17 filename cases and 7 safety cases. |
+| 3. Library and subtitles | Done | see git log for Task 3 | 8 tests passed. 5,000-file grouping took 0.252 s on Linux after compiling season expressions once. |
 
 ## Workspace
 
@@ -15,6 +16,8 @@
 - `gh auth status` reported an active HTTPS account. `git push -u origin feat/v1` created the branch from `main` at e74f09c. `gh run list --branch feat/v1` succeeded with no previous runs.
 
 ## Decisions
+
+- Break size ties by source and relative path for repeatable selection. Use decimal KB and MB thresholds.
 
 - A name containing no readable characters becomes Untitled. A backwards episode range retains its first episode.
 

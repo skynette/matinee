@@ -154,7 +154,7 @@ public enum VideoFileFilter { public static func isVideo(name: String, size: Int
 
 `TitleInfo` is defined here as an empty-able value (`overview, genres, poster, backdrop, seasons: [Int: [Int: EpisodeInfo]]`); Task 5 fills it.
 
-- [ ] **Step 1: Write tests, then implement.** Assertions:
+- [x] **Step 1: Write tests, then implement.** Assertions:
   - Files `Night.Harbor.S01E02`, `night harbor 1x01`, `The Night Harbor S02E01` give one show, seasons 1 and 2, season 1 in the order 1, 2.
   - **Two copies of S01E01, 400 MB and 1.2 GB: one episode, whose file is the 1.2 GB one.**
   - Season 0 sorts last.
@@ -164,7 +164,7 @@ public enum VideoFileFilter { public static func isVideo(name: String, size: Int
   - 5,000 files build in under one second.
   - Subtitles: `A.en.srt`, `A-English.srt` and `Subs/A.srt` match `A.mkv`; `Night Harbor S1E6.srt` matches `Night.Harbor.S01E06.720p.mkv`; `S01E07` does not match `S01E06`; a subtitle in an unrelated folder does not match.
   - Filter: `.MKV` accepted; hidden files, 10 KB files and `movie.sample.mkv` at 40 MB rejected; `Sample Size.2020.mkv` at 900 MB accepted.
-- [ ] **Step 2: Commit** `feat: group files into films and shows`.
+- [x] **Step 2: Commit** `feat: group files into films and shows`.
 
 ---
 

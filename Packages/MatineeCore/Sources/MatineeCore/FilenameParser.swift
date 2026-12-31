@@ -11,6 +11,15 @@ public struct ParsedName: Equatable, Sendable, Codable {
 }
 
 public enum FilenameParser {
+    // Compile once per process, including for large directory scans.
+    private static let markers = [
+        #"(?i)\bS([0-9]{1,3})E([0-9]{1,4})(?:-?E([0-9]{1,4}))?\b"#,
+        #"(?i)\b([0-9]{1,3})x([0-9]{1,4})(?:-?x([0-9]{1,4}))?\b"#
+    ].map { pattern in
+        do { return try NSRegularExpression(pattern: pattern) }
+        catch { preconditionFailure("Invalid episode expression: \(error)") }
+    }
+
     private static let quality = Set("""
     480p 576p 720p 1080p 2160p 4k uhd hdr hdr10 dv bluray brrip bdrip web web-dl webrip hdtv dvdrip x264 x265 h264 h265 hevc avc av1 10bit aac ac3 eac3 ddp dts truehd atmos proper repack remux extended
     """.split(separator: " ").map(String.init))
@@ -47,19 +56,19 @@ public enum FilenameParser {
         var season: Int?
         var episodes: ClosedRange<Int>?
         var detail: String?
-        let markers = [
-            #/(?i)\bS([0-9]{1,3})E([0-9]{1,4})(?:-?E([0-9]{1,4}))?\b/#,
-            #/(?i)\b([0-9]{1,3})x([0-9]{1,4})(?:-?x([0-9]{1,4}))?\b/#
-        ]
+        let range = NSRange(stem.startIndex..., in: stem)
         for regex in markers {
-            if let match = stem.firstMatch(of: regex),
-               let s = Int(match.1), let start = Int(match.2) {
-                season = s
-                episodes = start...max(start, match.3.flatMap { Int($0) } ?? start)
-                base = String(stem[..<match.range.lowerBound])
-                detail = String(stem[match.range.upperBound...])
-                break
+            guard let match = regex.firstMatch(in: stem, range: range),
+                  let span = Range(match.range, in: stem) else { continue }
+            func number(_ group: Int) -> Int? {
+                Range(match.range(at: group), in: stem).flatMap { Int(stem[$0]) }
             }
+            guard let s = number(1), let start = number(2) else { continue }
+            season = s
+            episodes = start...max(start, number(3) ?? start)
+            base = String(stem[..<span.lowerBound])
+            detail = String(stem[span.upperBound...])
+            break
         }
         if season == nil, path.count >= 3,
            let folder = clean(path[path.count - 2]).wholeMatch(of: #/(?i)Season ([0-9]{1,3})/#),
@@ -79,11 +88,12 @@ public enum FilenameParser {
         base = beforeQuality(base)
         var year: Int?
         var end = base.endIndex
-        for match in base.matches(of: #/\b(?:19|20)[0-9]{2}\b/#) {
-            let index = match.range.lowerBound
+        for part in base.split(whereSeparator: { !$0.isLetter && !$0.isNumber }) {
+            guard part.utf8.count == 4, let number = Int(part), (1900...2099).contains(number) else { continue }
+            let index = part.startIndex
             guard !base[..<index].trimmingCharacters(in: edges).isEmpty else { continue }
             end = min(end, index)
-            year = Int(match.0)
+            year = number
         }
         let title = display(String(base[..<end]))
         let subtitle = detail.map { display(beforeQuality($0)) } ?? ""

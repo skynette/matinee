@@ -258,7 +258,7 @@ public struct DemoRoot: View { public init() }                 // runs with no a
 - [x] **Step 1: Demo data.** 3 invented shows with 2 seasons each, 8 invented films, 3 clips, 4 items part watched. Demo artwork is drawn in SwiftUI: a different composition of shapes, light and colour per title, good enough to judge the design. No photos and no downloads.
 - [x] **Step 2: Build tokens, components, Welcome and Home** to §8, motion included.
 - [ ] **Step 3: Show it in the iPhone preview.** Ask for a live preview of `DemoRoot`. Look at it at a small and a large iPhone size, scroll every row, press cards. Record what the preview cannot draw under "Preview limits found".
-- [ ] **Step 4: Judge it as a designer would, and fix it.** Check: does the hero sell the title; is text readable over the brightest demo artwork; are rows aligned to the 16-point margin; does the next card peek in at the right edge; is amber used only where §8 allows; does anything flash or jump on load. Do at least two rounds.
+- [x] **Step 4: Judge it as a designer would, and fix it.** Check: does the hero sell the title; is text readable over the brightest demo artwork; are rows aligned to the 16-point margin; does the next card peek in at the right edge; is amber used only where §8 allows; does anything flash or jump on load. Do at least two rounds.
 - [x] **Step 5: Add UI tests** `testHome`, `testWelcome` with launch arguments `-demo` and `-demo-empty`, with screenshots, and also Home at accessibility text size 3. Push, download, look, fix.
 - [x] **Step 6: Commit** `feat: home screen and design system`.
 
@@ -270,8 +270,8 @@ public struct DemoRoot: View { public init() }                 // runs with no a
 
 **Produces:** `public enum LibrarySearch { public static func find(_ query: String, in: Library) -> [Title] }`
 
-- [ ] **Step 1: Search tests, then implement.** "cafe" finds "Café Nord". A word from an episode title finds its show. Titles starting with the query come before titles containing it. An empty query returns everything A to Z, ignoring "The".
-- [ ] **Step 2: Build both screens** to §8. The main button label comes from `UpNext.action`. The zoom from poster to header must reverse cleanly when the page is swiped away halfway and then released.
+- [x] **Step 1: Search tests, then implement.** "cafe" finds "Café Nord". A word from an episode title finds its show. Titles starting with the query come before titles containing it. An empty query returns everything A to Z, ignoring "The".
+- [x] **Step 2: Build both screens** to §8. The main button label comes from `UpNext.action`. The zoom from poster to header must reverse cleanly when the page is swiped away halfway and then released.
 - [ ] **Step 3: UI tests with screenshots:** `testShowDetails`, `testMovieDetails`, `testSearchNoResult`; mark an episode watched and assert the tick and the changed main button.
 - [ ] **Step 4: Preview, look, fix, commit** `feat: details and search`.
 

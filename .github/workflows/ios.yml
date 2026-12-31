@@ -26,6 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: scripts/prepare-xcode.sh
+      - name: Start simulator while packages restore
+        run: |
+          simulator=$(scripts/pick-simulator.sh)
+          echo "SIMULATOR_ID=$simulator" >> "$GITHUB_ENV"
+          xcrun simctl boot "$simulator" || xcrun simctl bootstatus "$simulator" -b
       - uses: actions/cache/restore@v5
         id: packages
         with:
@@ -44,9 +49,8 @@ jobs:
       - name: Test on iPhone
         run: |
           set -eo pipefail
-          simulator=$(scripts/pick-simulator.sh)
           xcodebuild test -project Matinee.xcodeproj -scheme Matinee \
-            -destination "platform=iOS Simulator,id=$simulator" \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID,arch=arm64" \
             -clonedSourcePackagesDirPath SourcePackages \
             -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO \
             | xcbeautify

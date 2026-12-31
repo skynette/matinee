@@ -5,7 +5,8 @@ struct HomeView: View {
     let model: LibraryModel
     let actions: LibraryActions
     let artwork: any ArtworkProviding
-    let select: (Title) -> Void
+    let namespace: Namespace.ID
+    let select: (DetailTarget) -> Void
     @State private var filter = HomeFilter.all
     @State private var scrolled = false
     @State private var appeared = false
@@ -23,7 +24,8 @@ struct HomeView: View {
                             if let action = UpNext.action(for: title, history: model.history) {
                                 actions.play(action.video, false)
                             }
-                        } details: { select(title) }
+                        } details: { select(DetailTarget(id: title.id, row: "hero")) }
+                        .matchedTransitionSource(id: DetailTarget(id: title.id, row: "hero"), in: namespace)
                         .opacity(appeared ? 1 : 0)
                         .animation(reduced ? Motion.fade : .easeOut(duration: 0.35), value: appeared)
                     } else {
@@ -31,7 +33,7 @@ struct HomeView: View {
                     }
                     if let notice = model.notice { NoticeBar(notice: notice, actions: actions) }
                     ForEach(Array(feed.rows.enumerated()), id: \.element.id) { i, row in
-                        TitleRow(row: row, width: geo.size.width, artwork: artwork, select: select, actions: actions)
+                        TitleRow(row: row, width: geo.size.width, artwork: artwork, namespace: namespace, actions: actions)
                             .opacity(appeared ? 1 : 0)
                             .offset(y: appeared || reduced ? 0 : 12)
                             .animation(reduced ? Motion.fade : .easeOut(duration: 0.35).delay(0.06 * Double(i + 1)), value: appeared)

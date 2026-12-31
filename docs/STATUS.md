@@ -1,6 +1,6 @@
 # Status
 
-**Now:** Tasks 1–5 implemented on feat/v1. Task 6 is in progress. Check the latest Actions run for this branch.
+**Now:** Tasks 1–5 complete. Task 6 reviewed in the simulator. Task 7 is in progress. Check the latest Actions run for this branch.
 
 ## Tasks
 
@@ -11,6 +11,8 @@
 | 3. Library and subtitles | Done | 276be19 | 8 tests passed. 5,000-file grouping took 0.252 s on Linux after compiling season expressions once. |
 | 4. Progress, storage and home feed | Done | eabeb4d | 12 tests passed including fresh-store reads and corrupt backup recovery. |
 | 5. TMDB | Done | b3cc459 | 16 tests passed. Fake HTTP verified auth, 401 stop, 429 retry, four-request ceiling, title privacy and cache age. |
+| 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
+| 7. Details and Search | In progress | feat: details and search | 18 Core tests passed. Native review pending. |
 
 ## Workspace
 
@@ -43,7 +45,7 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
-Task 6 in progress. Run 52878319252 passed Home, Welcome and smoke. Reviewed six captures. Adjusting text and checking compact layout. Details, tabs and playback arrive in later tasks.
+Task 7 awaiting simulator screenshots. Next is the player in Task 8.
 
 ## Only a real iPhone can confirm
 

@@ -1,0 +1,55 @@
+import MatineeCore
+import SwiftUI
+
+struct WatchMenu: View {
+    let video: VideoID
+    let actions: LibraryActions
+    var body: some View {
+        Button("Mark as watched") { actions.markWatched(video) }
+        Button("Mark as unwatched") { actions.markUnwatched(video) }
+        Button("Play from the beginning") { actions.play(video, true) }
+    }
+}
+
+struct EpisodeRow: View {
+    let title: Title
+    let episode: Episode
+    let history: WatchHistory
+    let artwork: any ArtworkProviding
+    let actions: LibraryActions
+    @Environment(\.dynamicTypeSize) var type
+
+    var body: some View {
+        let watched = history.records[episode.id]?.finished == true
+        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) :
+            AnyLayout(HStackLayout(spacing: 12))
+        Button { actions.play(episode.id, false) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                layout {
+                    ArtworkView(title: title, request: .still(episode.id), provider: artwork)
+                        .aspectRatio(16/9, contentMode: .fit)
+                        .frame(width: type.isAccessibilitySize ? nil : 120)
+                        .overlay { Image(systemName: "play.circle.fill").font(.title2).shadow(radius: 4) }
+                        .overlay(alignment: .bottom) { ProgressBar(fraction: history.fraction(episode.id)) }
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(episode.numbers.lowerBound). \(episode.title ?? episode.code)").font(TypeScale.card)
+                        if let duration = episode.file.duration {
+                            Text("\(Int(ceil(duration/60))) min").font(TypeScale.small).foregroundStyle(Color.soft)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    if watched {
+                        Image(systemName: "checkmark.circle.fill").accessibilityLabel("Watched")
+                    }
+                }
+                if let overview = episode.overview {
+                    Text(overview).font(TypeScale.body).foregroundStyle(Color.soft).lineLimit(2)
+                }
+            }.multilineTextAlignment(.leading).contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("episode.\(episode.code)")
+        .accessibilityValue(watched ? "Watched" : "Unwatched")
+        .buttonStyle(CardPress())
+        .contextMenu { WatchMenu(video: episode.id, actions: actions) }
+    }
+}

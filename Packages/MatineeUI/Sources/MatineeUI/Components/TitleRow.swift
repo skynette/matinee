@@ -47,7 +47,7 @@ struct TitleRow: View {
     let row: HomeRow
     let width: CGFloat
     let artwork: any ArtworkProviding
-    let select: (Title) -> Void
+    let namespace: Namespace.ID
     let actions: LibraryActions
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -62,15 +62,32 @@ struct TitleRow: View {
                         }
                     } else {
                         ForEach(row.titles) { title in
-                            Button { select(title) } label: {
-                                PosterCard(title: title, artwork: artwork).frame(width: width * (type.isAccessibilitySize ? 0.60 : 0.32))
-                            }
-                            .accessibilityLabel(title.name)
-                            .accessibilityIdentifier("\(row.id).\(title.name)")
+                            PosterLink(title: title, row: row.id, artwork: artwork, actions: actions, namespace: namespace)
+                                .frame(width: width * (type.isAccessibilitySize ? 0.60 : 0.32))
                         }
                     }
                 }.buttonStyle(CardPress()).padding(.horizontal, 16)
             }.scrollIndicators(.hidden)
         }
+    }
+}
+
+struct PosterLink: View {
+    let title: Title
+    let row: String
+    let artwork: any ArtworkProviding
+    let actions: LibraryActions
+    let namespace: Namespace.ID
+    var body: some View {
+        let route = DetailTarget(id: title.id, row: row)
+        NavigationLink(value: route) {
+            PosterCard(title: title, artwork: artwork)
+                .matchedTransitionSource(id: route, in: namespace)
+        }.buttonStyle(CardPress())
+            .accessibilityLabel(title.name)
+            .accessibilityIdentifier("\(row).\(title.name)")
+            .contextMenu {
+                if case .movie(let file) = title.content { WatchMenu(video: file.id, actions: actions) }
+            }
     }
 }

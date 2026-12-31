@@ -153,24 +153,21 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     }
 
     private func refreshTracks() {
-        func track(_ value: VLCMediaPlayer.Track) -> PlaybackTrack {
-            let language = value.language?.lowercased()
-            let names = ["eng": "English", "en": "English", "ja": "Japanese", "jpn": "Japanese"]
-            let name = language.flatMap { Locale.current.localizedString(forLanguageCode: $0) }
-            let label = name.flatMap { $0.caseInsensitiveCompare(language ?? "") == .orderedSame ? nil : $0 }
-            return PlaybackTrack(id: value.trackId, name: names[language ?? ""] ?? label ?? value.trackName, language: language)
+        func tracks(_ values: [VLCMediaPlayer.Track], _ kind: PlaybackTrack.Kind) -> [PlaybackTrack] {
+            values.enumerated().map { offset, track in
+                PlaybackTrack.media(id: track.trackId, language: track.language,
+                                    description: track.trackDescription, name: track.trackName,
+                                    kind: kind, number: offset + 1)
+            }
         }
         func matching(_ tracks: [PlaybackTrack], _ language: String) -> String? {
-            guard !language.isEmpty else { return nil }
-            return tracks.first { $0.name.localizedCaseInsensitiveContains(language) ||
-                $0.language == language.lowercased() || $0.id == language ||
-                $0.name == Locale.current.localizedString(forLanguageCode: language) }?.id
+            tracks.first { $0.matches(language: language) }?.id
         }
         let audio = player.audioTracks
         let text = player.textTracks
         var value = snapshot
-        value.audio = audio.map(track)
-        value.subtitles = text.map(track)
+        value.audio = tracks(audio, .audio)
+        value.subtitles = tracks(text, .subtitle)
         value.selectedAudio = audio.first(where: \.isSelected)?.trackId
         value.selectedSubtitle = text.first(where: \.isSelected)?.trackId
         snapshot = value
@@ -244,7 +241,13 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
         let track = snapshot.subtitles.first { $0.id == id }
         selection?(true, track?.language ?? track?.name ?? "")
     }
-    func addSubtitle(_ url: URL) { choseText = true; add(url, enforce: true) }
+    func addSubtitle(_ url: URL) {
+        guard !closed else { return }
+        cueRead?.cancel()
+        recoveredCue = nil
+        choseText = true
+        add(url, enforce: true)
+    }
     private func add(_ url: URL, enforce: Bool) {
         if player.addPlaybackSlave(url, type: .subtitle, enforce: enforce) != 0 {
             Logger().error("Could not attach the selected subtitle")

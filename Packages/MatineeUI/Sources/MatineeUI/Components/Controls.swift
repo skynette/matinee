@@ -49,11 +49,25 @@ struct Chip: View {
     }
 }
 
+extension SourceSummary.State {
+    var scanExplanation: String {
+        switch self {
+        case .partial: "Some items couldn’t be read. Rescan or choose the folder containing the videos directly."
+        case .providerLocation: "No videos were visible here. Files may show app folders separately. Choose the folder containing your videos directly."
+        case .noMatches: "No matching videos. Check the file type and size, or choose another folder."
+        case .empty: "No videos found in this folder."
+        default: ""
+        }
+    }
+}
+
 struct NoticeBar: View {
+    @Environment(\.dynamicTypeSize) private var type
     let notice: Notice
     let actions: LibraryActions
     var body: some View {
-        HStack {
+        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
             switch notice {
             case .unavailable(let id, let name):
                 Text("Can't open '\(name)'.")
@@ -61,6 +75,12 @@ struct NoticeBar: View {
             case .empty(let name):
                 Text("No videos in '\(name)'.")
                 Button("Choose another folder", action: actions.addFolder)
+            case .scanIssue(_, let name, let state):
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(name).font(TypeScale.card)
+                    Text(state.scanExplanation).fixedSize(horizontal: false, vertical: true)
+                    Button("Choose another folder", action: actions.addFolder)
+                }
             case .photosOff:
                 Text("Photos access is off.")
                 Button("Open Settings", action: actions.openSettings)

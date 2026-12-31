@@ -1,3 +1,4 @@
+import AVFoundation
 import MatineeCore
 import MatineeUI
 import SwiftUI
@@ -86,7 +87,7 @@ import os
             if let engine = engine as? SystemEngine { return AnyView(SystemSurface(engine: engine)) }
             return AnyView(Color.black)
         }, brightness: Binding(get: { UIScreen.main.brightness }, set: { UIScreen.main.brightness = $0 }),
-        pickSubtitle: { [picker] in await picker.pick(subtitle: true) }, setLandscape: { landscape in
+        subtitlePicker: { AnyView(DocumentPicker(kind: .subtitle, complete: $0)) }, setLandscape: { landscape in
             let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
             scene?.requestGeometryUpdate(.iOS(interfaceOrientations: landscape ? .landscape : .portrait)) { _ in
                 Logger().notice("Rotation is unavailable")
@@ -104,18 +105,27 @@ import os
         let progress: @MainActor @Sendable (Double) -> Void = { [weak self] value in
             if self?.model.playing?.id == id { self?.model.download = value }
         }
-        if file.origin == .photos {
-            let item = try await photos.playerItem(file.relativePath, progress: progress)
+        func systemEngine(_ item: AVPlayerItem) throws -> SystemEngine {
             let engine = SystemEngine(item: item, settings: settings)
             engine.audioSession = try AudioSession(engine: engine, title: label, image: image)
             engine.subtitleError = { [weak self] in self?.model.playbackNotice = "Couldn’t read this subtitle. Choose a UTF-8 text file." }
             return engine
+        }
+        if file.origin == .photos {
+            let item = try await photos.playerItem(file.relativePath, progress: progress)
+            try Task.checkCancellation()
+            return try systemEngine(item)
         }
         guard let folder = folders[file.source] else { throw PlaybackFailure.missing }
         var url = folder.appending(path: file.relativePath)
         #if DEBUG
         if file.source.raw == "fixtures", ProcessInfo.processInfo.arguments.contains("-deleted") {
             url = folder.appending(path: "Missing.mkv")
+        }
+        // Exercise the Photos player and its subtitle importer without a Photos grant.
+        if file.source.raw == "fixtures", url.pathExtension == "mp4",
+           ProcessInfo.processInfo.arguments.contains("-system-fixture") {
+            return try systemEngine(AVPlayerItem(url: url))
         }
         #endif
         let lease = FolderAccess(folder)

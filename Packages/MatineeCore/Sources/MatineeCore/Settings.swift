@@ -7,7 +7,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
 }
 
 public struct SourceSummary: Identifiable, Sendable, Equatable {
-    public enum State: Sendable { case available, missing, denied, limited, scanning }
+    public enum State: Sendable { case available, missing, denied, limited, scanning, empty, noMatches, providerLocation, partial }
     public var id: SourceID
     public var name: String
     public var count: Int

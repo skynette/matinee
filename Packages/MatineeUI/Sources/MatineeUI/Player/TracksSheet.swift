@@ -33,11 +33,8 @@ struct TracksSheet: View {
                     ForEach(model.snapshot.subtitles) { track in
                         row(track.name, selected: model.snapshot.selectedSubtitle == track.id) { model.engine.selectSubtitle(track.id) }
                     }
-                    row("Add a subtitle file…", selected: false) {
-                        model.sheet = nil
-                        Task {
-                            if let url = await host.pickSubtitle() { model.engine.addSubtitle(url) }
-                        }
+                    if host.subtitlePicker != nil {
+                        row("Add a subtitle file…", selected: false, action: model.requestSubtitleFile)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.padding(24)
@@ -59,6 +56,8 @@ struct SpeedSheet: View {
                         if model.snapshot.rate == rate { Image(systemName: "checkmark") }
                     }.frame(minWidth: 100, minHeight: 44)
                 }
+                .accessibilityIdentifier("rate.\(rate)")
+                .accessibilityAddTraits(model.snapshot.rate == rate ? .isSelected : [])
             }
         }.padding(16)
     }

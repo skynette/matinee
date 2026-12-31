@@ -55,3 +55,19 @@ extension ReconnectTests {
         attachScreenshot("empty-folder")
     }
 }
+
+extension ReconnectTests {
+    @MainActor func testEmptyProviderLocation() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtures", "-fresh", "-empty-provider"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Files location"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Choose another folder"].isHittable)
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.staticTexts["0 videos"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Files location"].exists)
+        XCTAssertFalse(app.staticTexts["Available"].exists)
+        XCTAssertTrue(app.buttons["Choose another folder"].isHittable)
+        attachScreenshot("provider-location")
+    }
+}

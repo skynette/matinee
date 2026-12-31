@@ -23,7 +23,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 if let notice = model.notice {
                     switch notice {
-                    case .duplicate, .message, .empty:
+                    case .duplicate, .message:
                         NoticeBar(notice: notice, actions: actions)
                     default: EmptyView()
                     }
@@ -95,7 +95,7 @@ struct SettingsView: View {
 
     private func group<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(name).font(TypeScale.heading).accessibilityAddTraits(.isHeader)
+            Text(name).font(TypeScale.heading).accessibilityAddTraits(.isHeader).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 4, content: content)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 14))
@@ -115,12 +115,20 @@ struct SettingsView: View {
     }
 
     private func language(_ label: String, path: WritableKeyPath<AppSettings, String>, fallback: String) -> some View {
-        preference(label, path: path) {
-            Text(fallback).tag("")
-            ForEach(Locale.LanguageCode.isoLanguageCodes.map(\.identifier).sorted(), id: \.self) { code in
-                Text(Locale.current.localizedString(forLanguageCode: code) ?? code).tag(code)
-            }
-        }
+        let code = model.settings[keyPath: path]
+        let value = code.isEmpty ? fallback : (Locale.current.localizedString(forLanguageCode: code) ?? code)
+        return NavigationLink {
+            LanguageChoices(label: label, fallback: fallback, selected: binding(path))
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(label).font(.body)
+                    Text(value).font(TypeScale.body).foregroundStyle(Color.soft)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote).accessibilityHidden(true)
+            }.frame(minHeight: 44).padding(.vertical, 8).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(label).accessibilityValue(value)
     }
 
     private func sourceRow(_ source: SourceSummary) -> some View {
@@ -132,9 +140,16 @@ struct SettingsView: View {
                     Image(systemName: "trash").frame(width: 44, height: 44)
                 }.buttonStyle(.borderless).accessibilityLabel("Remove \(source.name)")
             }
-            Text("\(source.count) videos").font(TypeScale.small).foregroundStyle(Color.soft)
+            if source.state != .scanning {
+                Text(source.count == 1 ? "1 video" : "\(source.count) videos")
+                    .font(TypeScale.body).foregroundStyle(Color.soft)
+            }
             switch source.state {
-            case .available: Text("Available").font(TypeScale.small).foregroundStyle(Color.soft)
+            case .available:
+                Text(source.count > 0 ? "Available" : "No videos found").font(TypeScale.body).foregroundStyle(Color.soft)
+            case .empty, .noMatches, .providerLocation, .partial:
+                Text(source.state.scanExplanation).font(TypeScale.body).fixedSize(horizontal: false, vertical: true)
+                Button("Choose another folder", action: actions.addFolder).frame(minHeight: 44)
             case .missing:
                 Text("Can't open '\(source.name)'.").foregroundStyle(Color.danger)
                 Button("Reconnect") { actions.reconnect(source.id) }.frame(minHeight: 44)
@@ -145,5 +160,50 @@ struct SettingsView: View {
             case .scanning: Text("Scanning…")
             }
         }.buttonStyle(.borderless).padding(.bottom, 8)
+    }
+}
+
+// Only build language names when this page opens. Source updates no longer
+// recreate two complete language pickers on the main Settings page.
+private struct LanguageChoices: View {
+    let label: String
+    let fallback: String
+    @Binding var selected: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private struct Choice: Identifiable {
+        let id: String
+        let name: String
+    }
+
+    private static let choices: [Choice] = Locale.LanguageCode.isoLanguageCodes.map { language in
+        let code = language.identifier
+        return Choice(id: code, name: Locale.current.localizedString(forLanguageCode: code) ?? code)
+    }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+
+    var body: some View {
+        List {
+            choice(Choice(id: "", name: fallback))
+            ForEach(Self.choices.filter {
+                query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query)
+            }) { choice($0) }
+        }
+        .scrollContentBackground(.hidden).background(Color.ink)
+        .navigationTitle(label).searchable(text: $query, prompt: "Find a language")
+    }
+
+    private func choice(_ option: Choice) -> some View {
+        Button {
+            selected = option.id
+            dismiss()
+        } label: {
+            HStack {
+                Text(option.name)
+                Spacer()
+                if option.id == selected { Image(systemName: "checkmark").foregroundStyle(Color.amber) }
+            }.frame(minHeight: 44).contentShape(Rectangle())
+        }.accessibilityAddTraits(selected == option.id ? .isSelected : [])
+            .listRowBackground(Color.surface)
     }
 }

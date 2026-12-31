@@ -15,5 +15,6 @@ struct SeasonMenu: View {
                 Image(systemName: "chevron.down")
             }.font(TypeScale.heading).frame(minHeight: 44)
         }.accessibilityLabel("Choose season").accessibilityIdentifier("season")
+            .accessibilityValue(seasons.first { $0.number == selection }?.label ?? "Season")
     }
 }

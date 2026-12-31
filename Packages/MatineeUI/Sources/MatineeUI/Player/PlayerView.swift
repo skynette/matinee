@@ -45,6 +45,8 @@ struct PlayerView: View {
     let rescan: () -> Void
     @ReducedMotion private var reduced: Bool
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var controlHeight: CGFloat = 88
+    @State private var cardHeight: CGFloat = 0
     @State private var viewportWidth: CGFloat = 0
     @State private var fill = false
     @State private var volume = 1.0
@@ -58,11 +60,19 @@ struct PlayerView: View {
             if case .failed(let error) = model.snapshot.state {
                 FailureView(error: error, close: close, next: next == nil ? nil : { model.advance() }, rescan: rescan)
             } else {
-                host.makeSurface(model.engine)
-                    // Leave subtitles clear of the pinned VoiceOver controls.
-                    .padding(.top, model.voiceOver ? 62 : 0)
-                    .padding(.bottom, model.voiceOver ? 122 : 0)
-                    .ignoresSafeArea().allowsHitTesting(false)
+                // Native captions are drawn inside the video. Reserve the actual
+                // controls' footprint only while they can cover a subtitle.
+                GeometryReader { geometry in
+                    let protect = model.voiceOver || model.snapshot.selectedSubtitle != nil
+                    let bar = model.controls ? controlHeight : 0
+                    let card = model.offerNext ? cardHeight : 0
+                    let inset = max(bar, card)
+                    host.makeSurface(model.engine)
+                        .padding(.top, model.voiceOver ? 62 : 0)
+                        .padding(.bottom, protect && inset > 0 ? inset + geometry.safeAreaInsets.bottom + 8 : 0)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .ignoresSafeArea()
+                }.allowsHitTesting(false)
                 interaction.ignoresSafeArea()
                 if model.spinner { ProgressView().tint(.white).allowsHitTesting(false) }
                 if model.controls {
@@ -73,6 +83,7 @@ struct PlayerView: View {
                 }
                 if model.offerNext, let next {
                     NextEpisodeCard(episode: next, model: model).padding(16)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
@@ -85,7 +96,17 @@ struct PlayerView: View {
             model.voiceOver = value
             #endif
         }
-        .sheet(item: $model.sheet) { sheet in
+        .overlay {
+            if model.isPickingSubtitle {
+                ProgressView("Opening Files…").padding(20).background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+        .sheet(isPresented: Binding(get: { model.isPickingSubtitle }, set: { presented in
+            if !presented { model.completeSubtitlePick(nil) }
+        })) {
+            if let picker = host.subtitlePicker { picker(model.completeSubtitlePick) }
+        }
+        .sheet(item: $model.sheet, onDismiss: model.sheetDidDismiss) { sheet in
             VStack {
                 Button("Done") { model.sheet = nil }.frame(minWidth: 64, minHeight: 44)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -197,7 +218,9 @@ struct PlayerView: View {
                     .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                     .fixedSize(horizontal: false, vertical: true)
                     .background(Color.ink, in: RoundedRectangle(cornerRadius: 12))
-                }.transition(transition(1))
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlHeight = $0 }
+                .transition(transition(1))
             }.padding(.horizontal, 16)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
         }

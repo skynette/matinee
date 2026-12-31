@@ -6,6 +6,16 @@ All 13 implementation tasks are on `feat/v1`. [Pull request #1](https://github.c
 
 The [PR checks](https://github.com/skynette/matinee/pull/1/checks) track subsequent pushes, including this documentation and the three README screenshots. Use the run matching the current head for downloads. The IPA needs signing. See the [README](../README.md) for installation.
 
+## Device feedback and follow-up
+
+The installed v1 build played MKV and MP4, restored PiP for folder and limited Photos playback, resumed, changed speed selection, and supported manual next, cancelling the countdown and marking episodes. Large embedded captions were visibly larger than Medium. The owner removed the temporary Photos source and revoked access. Keep tests independent of that library.
+
+The same build lost the subtitle picker on both engines, even after nine seconds. It also obscured captions with the controls. Replace the fixed delay and global presenter with an explicit dismissal handoff and SwiftUI-owned document pickers. Reserve the measured control area only when needed. Preserve the native subtitle scale and use scaled fonts for app-drawn cues. An undetermined language tag can mask a useful track title. Prefer meaningful metadata, then a numbered track. Keep English and Japanese selection independent.
+
+An empty provider root and slow picker were observed. The precise provider behaviour is unknown. Coordinate reads on a background task, report partial scans, prefer localized names, distinguish empty and filtered sources, and let an empty parent grant yield to a specific subfolder. Acknowledge opening Files immediately. Load the language list only when requested. Provide visible episode actions alongside long press and keep secondary labels scalable. One mirrored Search clear appeared stale. Retest with a physical keyboard and touch before attributing it to the app. Only the hit area and test identifier changed for Clear.
+
+Local checks passed for 30 Core tests. New simulator checks cover Files presentation, cancellation and real SRT selection, including a local AVPlayer item using the Photos playback path. Also check search clearing, large text, season switching, the actions menu, subtitle size after a direct seek, a provider root and 1.5× clock speed. Confirm native results on the PR head before installing. On the phone retest Files with a real provider, the caption layout and labels on the original material, picker responsiveness, touch-only search clearing and native accessibility settings.
+
 ## Tasks
 
 | Task | State | Commit | How it was checked |

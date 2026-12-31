@@ -65,12 +65,12 @@ import os
                         guard !Task.isCancelled else { return }
                         groups[kind] = group
                         let options = group.options.enumerated().map {
-                            PlaybackTrack(id: String($0.offset), name: $0.element.displayName,
-                                          language: $0.element.extendedLanguageTag)
+                            PlaybackTrack.media(id: String($0.offset), language: $0.element.extendedLanguageTag,
+                                                description: $0.element.displayName, name: $0.element.displayName,
+                                                kind: kind == .audible ? .audio : .subtitle, number: $0.offset + 1)
                         }
                         let target = kind == .audible ? settings.audioLanguage : settings.subtitleLanguage
-                        let match = options.first { !target.isEmpty &&
-                            ($0.language == target || $0.name.localizedCaseInsensitiveContains(target)) }
+                        let match = options.first { $0.matches(language: target) }
                         if kind == .audible {
                             snapshot.audio = options
                             if let match { selectAudio(match.id) }

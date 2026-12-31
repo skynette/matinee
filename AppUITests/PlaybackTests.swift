@@ -1,11 +1,12 @@
 import XCTest
 
 final class PlaybackTests: XCTestCase {
-    @MainActor private func launch(voiceOver: Bool = false) -> XCUIApplication {
+    @MainActor private func launch(voiceOver: Bool = false, largeCaptions: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-fixtures", "-fresh"]
         if voiceOver { app.launchArguments.append("-voice-over") }
+        if largeCaptions { app.launchArguments.append("-large-captions") }
         app.launch()
         XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 20))
         return app
@@ -130,5 +131,54 @@ final class PlaybackTests: XCTestCase {
         let resumed = Int(time.label.suffix(2)) ?? 0
         XCTAssertGreaterThan(resumed, 0)
         XCTAssertLessThanOrEqual(abs(resumed - previous), 9)
+    }
+}
+
+extension PlaybackTests {
+    @MainActor func testPlaybackClockAtOneAndAHalfSpeed() throws {
+        let app = launch(voiceOver: true)
+        app.buttons["Movies"].tap()
+        start(app)
+        app.buttons["Speed"].tap()
+        app.buttons["rate.1.5"].tap()
+        let clock = app.staticTexts["elapsed"]
+        XCTAssertTrue(clock.waitForExistence(timeout: 5))
+        let before = try XCTUnwrap(Int(clock.label.suffix(2)))
+        let startTime = ProcessInfo.processInfo.systemUptime
+        sleep(7)
+        let after = try XCTUnwrap(Int(clock.label.suffix(2)))
+        let elapsed = ProcessInfo.processInfo.systemUptime - startTime
+        XCTAssertEqual(Double(after - before) / elapsed, 1.5, accuracy: 0.28)
+        app.buttons["Speed"].tap()
+        XCTAssertTrue(app.buttons["rate.1.5"].isSelected)
+        app.buttons["rate.1.0"].tap()
+        XCTAssertTrue(app.buttons["Speed"].waitForExistence(timeout: 5))
+    }
+}
+
+extension PlaybackTests {
+    @MainActor func testCaptionSizingWithOrdinaryControls() {
+        var heights: [CGFloat] = []
+        for large in [false, true] {
+            let app = launch(largeCaptions: large)
+            start(app)
+            showControls(app)
+            app.buttons["Pause"].tap()
+            app.buttons["Audio & subtitles"].tap()
+            let subtitle = app.buttons.matching(identifier: "English").element(boundBy: 1)
+            XCTAssertTrue(subtitle.waitForExistence(timeout: 5))
+            subtitle.tap()
+            app.buttons["Done"].tap()
+            seek(app, seconds: 12)
+            let caption = app.staticTexts["player.caption"]
+            XCTAssertTrue(caption.waitForExistence(timeout: 8))
+            XCTAssertEqual(caption.label, "Fixture subtitle two")
+            let bar = app.descendants(matching: .any)["scrubber"]
+            XCTAssertLessThan(caption.frame.maxY, bar.frame.minY)
+            heights.append(caption.frame.height)
+            attachScreenshot(large ? "cue-large" : "cue-medium")
+            app.terminate()
+        }
+        XCTAssertGreaterThan(heights[1], heights[0])
     }
 }

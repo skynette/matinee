@@ -9,7 +9,9 @@ public enum VideoFileFilter {
         return size >= 100_000_000 || !path.split { !$0.isLetter && !$0.isNumber }.contains("sample")
     }
 
+    public static let subtitleExtensions = ["srt", "ass", "ssa", "vtt", "sub"]
+
     public static func isSubtitle(name: String) -> Bool {
-        !name.hasPrefix(".") && ["srt", "ass", "ssa", "vtt", "sub"].contains((name.lowercased() as NSString).pathExtension)
+        !name.hasPrefix(".") && subtitleExtensions.contains((name.lowercased() as NSString).pathExtension)
     }
 }

@@ -9,10 +9,15 @@ struct SavedSource: Codable, Identifiable, Sendable {
     var isPhotos: Bool { id == Self.photos.id }
     var fixture: Bool { id.raw == "fixtures" }
 
+    private static func displayName(_ url: URL) -> String {
+        let localized = try? url.resourceValues(forKeys: [.localizedNameKey]).localizedName
+        return FolderReport.displayName(raw: url.lastPathComponent, localized: localized)
+    }
+
     static func picked(_ url: URL, reconnect: SourceID?) async throws -> Self {
         let lease = FolderAccess(url)
         return Self(id: reconnect ?? SourceID(raw: UUID().uuidString),
-                    name: url.lastPathComponent, bookmark: try lease.bookmark())
+                    name: displayName(url), bookmark: try lease.bookmark())
     }
 
     func resolve() async throws -> (Self, URL) {
@@ -21,10 +26,10 @@ struct SavedSource: Codable, Identifiable, Sendable {
         var stale = false
         let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
                           relativeTo: nil, bookmarkDataIsStale: &stale)
-        if stale {
-            let scope = FolderAccess(url)
-            renewed.bookmark = try scope.bookmark()
-        }
+        let scope = FolderAccess(url)
+        defer { withExtendedLifetime(scope) {} }
+        renewed.name = Self.displayName(url)
+        if stale { renewed.bookmark = try scope.bookmark() }
         return (renewed, url)
     }
 }

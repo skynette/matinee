@@ -9,7 +9,20 @@ struct MatineeApp: App {
     @State private var background: Date?
     @State private var loaded = false
     private var library: some View {
-        RootView(model: app.model, actions: app.actions, artwork: app.artwork, player: app.player)
+        @Bindable var picker = app.picker
+        return RootView(model: app.model, actions: app.actions, artwork: app.artwork, player: app.player)
+            .overlay {
+                if picker.request != nil {
+                    ProgressView("Opening Files…").padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }
+            .sheet(item: $picker.request) { request in
+                DocumentPicker(kind: .folder) { url in
+                    guard picker.request?.id == request.id else { return }
+                    picker.request = nil
+                    if let url { Task { await app.acceptFolder(url, reconnect: request.reconnect) } }
+                }
+            }
             .task {
                 guard !loaded else { return }
                 loaded = true
@@ -104,8 +117,9 @@ enum FixtureFiles {
         }
         let documents = try manager.url(for: .documentDirectory, in: .userDomainMask,
                                         appropriateFor: nil, create: true)
-        if ProcessInfo.processInfo.arguments.contains("-empty-folder") {
-            let empty = documents.appending(path: "Empty", directoryHint: .isDirectory)
+        let provider = ProcessInfo.processInfo.arguments.contains("-empty-provider")
+        if provider || ProcessInfo.processInfo.arguments.contains("-empty-folder") {
+            let empty = documents.appending(path: provider ? "File Provider Storage" : "Empty", directoryHint: .isDirectory)
             try manager.createDirectory(at: empty, withIntermediateDirectories: true)
             return empty
         }

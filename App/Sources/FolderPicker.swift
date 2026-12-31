@@ -1,8 +1,20 @@
+import MatineeCore
+import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-@MainActor final class FolderPicker: NSObject, UIDocumentPickerDelegate {
-    private var pending: CheckedContinuation<URL?, Never>?
+@MainActor @Observable final class FolderPicker {
+    struct Request: Identifiable {
+        let id = UUID()
+        let reconnect: SourceID?
+    }
+
+    var request: Request?
+
+    func open(reconnecting id: SourceID? = nil) {
+        guard request == nil else { return }
+        request = Request(reconnect: id)
+    }
 
     static var presenter: UIViewController? {
         var current = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -10,29 +22,50 @@ import UniformTypeIdentifiers
         while let next = current?.presentedViewController { current = next }
         return current
     }
+}
 
-    func pick(subtitle: Bool = false) async -> URL? {
-        guard pending == nil else { return nil }
-        if subtitle {
-            do { try await Task.sleep(for: .milliseconds(450)) } catch { return nil }
+/// The SwiftUI sheet owns the controller, including swipe-to-dismiss.
+/// No global presenter, pending continuation or guessed animation duration.
+struct DocumentPicker: UIViewControllerRepresentable {
+    enum Kind { case folder, subtitle }
+    let kind: Kind
+    let complete: @MainActor (URL?) -> Void
+
+    @MainActor final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        private var completion: (@MainActor (URL?) -> Void)?
+        init(_ action: @escaping @MainActor (URL?) -> Void) { completion = action }
+
+        private func finish(_ url: URL?) {
+            let action = completion
+            completion = nil
+            action?(url)
         }
-        guard let presenter = Self.presenter else { return nil }
-        let types = ["srt", "vtt", "ass", "ssa", "sub"].compactMap { UTType(filenameExtension: $0) }
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: subtitle ? types : [.folder],
-                                                    asCopy: subtitle)
-        picker.delegate = self
-        return await withCheckedContinuation { result in
-            pending = result
-            presenter.present(picker, animated: true)
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            finish(urls.first)
         }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
     }
 
-    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        finish(urls.first)
+    func makeCoordinator() -> Coordinator { Coordinator(complete) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let types: [UTType]
+        switch kind {
+        case .folder: types = [.folder]
+        case .subtitle:
+            types = VideoFileFilter.subtitleExtensions.compactMap { UTType(filenameExtension: $0) }
+        }
+        // Keep folders in place. Imported captions must outlive the picker's access grant.
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: kind == .subtitle)
+        picker.delegate = context.coordinator
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-picker-fixtures") {
+            picker.directoryURL = URL.documentsDirectory.appending(path: "Fixtures", directoryHint: .isDirectory)
+        }
+        #endif
+        return picker
     }
-    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
-    private func finish(_ url: URL?) {
-        pending?.resume(returning: url)
-        pending = nil
-    }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
 }

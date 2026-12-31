@@ -23,7 +23,8 @@ import Testing
     func setRate(_ value: Float) {}
     func selectAudio(_ id: String) {}
     func selectSubtitle(_ id: String?) {}
-    func addSubtitle(_ url: URL) {}
+    var imported: [URL] = []
+    func addSubtitle(_ url: URL) { imported.append(url) }
     func setFill(_ value: Bool) {}
     func setVolume(_ value: Double) {}
     func setSubtitleScale(_ value: Float) {}
@@ -96,4 +97,33 @@ import Testing
     #expect(engine.seeks.isEmpty)
     #expect(lastSaved == 300)
     #expect(engine.onChange == nil)
+}
+
+@Test @MainActor func subtitlePickerWaitsForDismissalAndAllowsRetry() {
+    let engine = FakeEngine()
+    let model = PlayerModel(engine: engine, settings: AppSettings(), hasNext: false,
+                            save: { _,_,_ in }, next: {})
+    model.start(at: 0)
+    model.sheet = .tracks
+    model.sheet = nil
+    model.sheetDidDismiss()
+    #expect(!model.isPickingSubtitle)
+
+    let subtitle = URL(fileURLWithPath: "/Captions.en.srt")
+    for attempt in 1...3 {
+        model.sheet = .tracks
+        model.requestSubtitleFile()
+        #expect(model.sheet == nil)
+        #expect(!model.isPickingSubtitle)
+        model.sheetDidDismiss()
+        #expect(model.isPickingSubtitle)
+        model.toggleControls()
+        #expect(model.controls)
+        if attempt == 3 { model.close() }
+        model.completeSubtitlePick(attempt == 1 ? nil : subtitle)
+        model.completeSubtitlePick(subtitle)
+        #expect(!model.isPickingSubtitle)
+        #expect(engine.imported.count == (attempt == 1 ? 0 : 1))
+    }
+    #expect(engine.imported == [subtitle])
 }

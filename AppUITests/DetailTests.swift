@@ -49,3 +49,54 @@ final class DetailTests: XCTestCase {
         attachScreenshot("search-empty")
     }
 }
+
+extension DetailTests {
+    @MainActor func testClearSearchWhileEditing() {
+        continueAfterFailure = false
+        let app = demo()
+        app.tabBars.buttons["Search"].tap()
+        let field = app.textFields["search.query"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        for term in ["marbles", "Windward"] {
+            field.tap()
+            field.typeText(term)
+            if term == "marbles" {
+                XCTAssertTrue(app.staticTexts["search.empty"].waitForExistence(timeout: 5))
+            } else {
+                XCTAssertTrue(app.buttons["search.Night Harbor"].waitForExistence(timeout: 5))
+            }
+            let clear = app.buttons["search.clear"]
+            clear.tap()
+            XCTAssertTrue(clear.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["search.Brightwater"].waitForExistence(timeout: 5))
+            XCTAssertEqual(field.value as? String ?? "", "")
+            XCTAssertFalse(app.staticTexts["search.empty"].exists)
+            attachScreenshot("cleared-\(term)")
+        }
+    }
+
+    @MainActor func testSeasonAndVisibleEpisodeMenu() {
+        continueAfterFailure = false
+        let app = demo()
+        app.buttons["Details"].tap()
+        let season = app.buttons["season"]
+        XCTAssertTrue(season.waitForExistence(timeout: 8))
+        season.tap()
+        app.buttons["Season 2"].tap()
+        let episode = app.buttons["episode.S2 E1"]
+        XCTAssertTrue(episode.waitForExistence(timeout: 5))
+        XCTAssertTrue(episode.label.contains("Crossing"))
+        let menu = app.buttons["episode.actions.S2 E1"]
+        XCTAssertGreaterThanOrEqual(menu.frame.width, 44)
+        menu.tap()
+        app.buttons["Mark as watched"].tap()
+        XCTAssertEqual(episode.value as? String, "Watched")
+        attachScreenshot("second-season-watched")
+        menu.tap()
+        app.buttons["Mark as unwatched"].tap()
+        XCTAssertEqual(episode.value as? String, "Unwatched")
+        season.tap()
+        app.buttons["Season 1"].tap()
+        XCTAssertTrue(app.buttons["episode.S1 E1"].waitForExistence(timeout: 5))
+    }
+}

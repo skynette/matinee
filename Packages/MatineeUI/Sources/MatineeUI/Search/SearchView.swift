@@ -26,8 +26,8 @@ struct SearchView: View {
                 }
                 if !query.isEmpty {
                     Button { query = "" } label: {
-                        Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
-                    }.accessibilityLabel("Clear search")
+                        Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44).contentShape(Rectangle())
+                    }.accessibilityLabel("Clear search").accessibilityIdentifier("search.clear")
                 }
             }.frame(minHeight: 48).padding(.horizontal, 12)
                 .background(Color.surface, in: RoundedRectangle(cornerRadius: 14))

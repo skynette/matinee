@@ -7,10 +7,7 @@ struct SystemSurface: View {
     var body: some View {
         SystemVideoLayer(engine: engine).overlay(alignment: .bottom) {
             if let text = engine.captions.text {
-                Text(text).font(.title3).foregroundStyle(.white).multilineTextAlignment(.center)
-                    .padding(6).background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))
-                    .scaleEffect(CGFloat(engine.captions.scale))
-                    .padding(.horizontal, 36).padding(.bottom, 52)
+                CaptionText(text: text, scale: engine.captions.scale)
             }
         }
     }

@@ -17,6 +17,28 @@ public final class PlayerModel {
     public private(set) var spinner = false
     public var position: Double { dragPosition ?? snapshot.position }
     public var sheet: Sheet? { didSet { showControls() } }
+    private enum SubtitleImport { case idle, dismissingTracks, choosing }
+    private var subtitleImport = SubtitleImport.idle
+    public var isPickingSubtitle: Bool { subtitleImport == .choosing }
+
+    public func requestSubtitleFile() {
+        guard !closed, sheet == .tracks, subtitleImport == .idle else { return }
+        subtitleImport = .dismissingTracks
+        sheet = nil
+    }
+
+    public func sheetDidDismiss() {
+        guard !closed, subtitleImport == .dismissingTracks else { return }
+        subtitleImport = .choosing
+    }
+
+    public func completeSubtitlePick(_ url: URL?) {
+        guard !closed, isPickingSubtitle else { return }
+        subtitleImport = .idle
+        if let url { engine.addSubtitle(url) }
+        showControls()
+    }
+
     public var voiceOver = false { didSet { showControls() } }
     private let settings: AppSettings
     private let hasNext: Bool
@@ -128,7 +150,7 @@ public final class PlayerModel {
     }
 
     public func toggleControls() {
-        if controls && snapshot.state == .playing && !voiceOver && sheet == nil { controls = false }
+        if controls && snapshot.state == .playing && !voiceOver && sheet == nil && subtitleImport == .idle { controls = false }
         else { showControls() }
     }
 
@@ -136,7 +158,7 @@ public final class PlayerModel {
         guard !closed else { return }
         hideTask?.cancel()
         controls = true
-        if snapshot.state == .playing && sheet == nil && !voiceOver && dragPosition == nil {
+        if snapshot.state == .playing && sheet == nil && subtitleImport == .idle && !voiceOver && dragPosition == nil {
             hideTask = after(.seconds(3)) { $0.controls = false }
         }
     }
@@ -192,6 +214,7 @@ public final class PlayerModel {
         guard !closed else { return }
         persist()
         closed = true
+        subtitleImport = .idle
         for task in [saveTask, hideTask, seekTask, countdownTask, bufferTask] { task?.cancel() }
         engine.onChange = nil
         engine.close()

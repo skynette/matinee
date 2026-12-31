@@ -32,3 +32,25 @@ final class AccessibilityTests: XCTestCase {
         attachScreenshot("settings-reduce-motion")
     }
 }
+
+extension AccessibilityTests {
+    @MainActor func testAccessibleSettingsAndEpisodeActions() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
+        app.launch()
+        app.tabBars.buttons["Settings"].tap()
+        let remove = app.buttons["Remove Movies"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
+        attachScreenshot("settings-large")
+        app.tabBars.buttons["Home"].tap()
+        app.buttons["Details"].tap()
+        let actions = app.buttons["episode.actions.S1 E1"]
+        for _ in 0..<4 where !actions.exists || !actions.isHittable { app.swipeUp() }
+        XCTAssertTrue(actions.isHittable)
+        XCTAssertEqual(actions.label, "More actions for S1 E1")
+        XCTAssertGreaterThanOrEqual(actions.frame.height, 44)
+        attachScreenshot("episode-large")
+    }
+}

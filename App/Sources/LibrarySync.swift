@@ -20,6 +20,8 @@ extension AppModel {
             sources = [SavedSource(id: SourceID(raw: "fixtures"), name: "Fixtures")]
             if args.contains("-fresh") {
                 model.history = WatchHistory()
+                model.settings = AppSettings()
+                if args.contains("-large-captions") { model.settings.subtitleScale = 1.4 }
                 files = []
             }
         }
@@ -48,6 +50,7 @@ extension AppModel {
 
     private func scanSources() async {
         scanLengths?.cancel()
+        for i in model.sources.indices { model.sources[i].state = .scanning }
         model.notice = nil
         var incoming: [MediaFile] = []
         var unavailable = Set<SourceID>()
@@ -69,6 +72,9 @@ extension AppModel {
                     #if DEBUG
                     if source.fixture {
                         root = try await FixtureFiles.directory()
+                        if FolderReport.isProviderLocation(root.lastPathComponent) {
+                            source.name = FolderReport.displayName(raw: root.lastPathComponent, localized: nil)
+                        }
                         if ProcessInfo.processInfo.arguments.contains("-fixtures-missing"), !files.isEmpty, !reconnected {
                             throw CocoaError(.fileReadNoPermission)
                         }
@@ -79,7 +85,7 @@ extension AppModel {
                     if let index = sources.firstIndex(where: { $0.id == id }), !pendingScan { sources[index] = source }
                     freshFolders[id] = root
                     folders[id] = root
-                    scanned = try await FolderSource(id: id, url: root) { [weak self] batch in
+                    let scan = try await FolderSource(id: id, url: root) { [weak self] batch in
                         guard let self else { return }
                         partialFiles.append(contentsOf: batch.filter { !known.contains($0.id) })
                         guard !partialFiles.isEmpty, !pendingScan else { return }
@@ -87,11 +93,18 @@ extension AppModel {
                         if partialFiles.count <= 50 || partialFiles.count.isMultiple(of: 500) {
                             await publish(files + partialFiles, refreshImages: true)
                         }
-                    }.scan()
+                    }.inspect()
+                    scanned = scan.files
+                    state = scan.report.state(videos: scanned.count, provider: FolderReport.isProviderLocation(root.lastPathComponent))
+                    if state == .partial {
+                        // Preserve any cached items that couldn't be enumerated during this pass.
+                        unavailable.insert(id)
+                    }
+                    if state == .empty { model.notice = .empty(source.name) }
+                    else if state != .available { model.notice = .scanIssue(id, source.name, state) }
                 }
                 count = scanned.count
                 incoming += scanned
-                if count == 0 && !source.isPhotos { model.notice = .empty(source.name) }
             } catch {
                 if source.isPhotos {
                     state = .denied
@@ -131,11 +144,19 @@ extension AppModel {
             return
         }
         #endif
-        guard let url = await picker.pick() else { return }
+        picker.open(reconnecting: reconnect)
+    }
+
+    func acceptFolder(_ url: URL, reconnect: SourceID?) async {
         do {
             let path = url.standardizedFileURL.pathComponents
             for (id, folder) in folders where id != reconnect {
                 let other = folder.standardizedFileURL.pathComponents
+                // A provider root with no results must not block a more specific grant.
+                if path.count > other.count, path.starts(with: other),
+                   model.sources.contains(where: { $0.id == id && $0.count == 0 && $0.state != .scanning }) {
+                    continue
+                }
                 if path.starts(with: other) || other.starts(with: path) { model.notice = .duplicate; return }
             }
             let source = try await SavedSource.picked(url, reconnect: reconnect)

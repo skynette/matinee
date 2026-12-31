@@ -17,3 +17,26 @@ import Testing
     #expect(diff.first { $0.id == other.id }?.availability == .sourceMissing)
     #expect(ScanDiff.merge(old: diff, new: [other], unavailable: []) == [other])
 }
+
+@Test func folderFeedbackReflectsWhatWasRead() {
+    #expect(FolderReport.displayName(raw: "File Provider Storage", localized: "On My iPhone") == "On My iPhone")
+    #expect(FolderReport.displayName(raw: "File Provider Storage", localized: nil) == "Files location")
+    #expect(FolderReport.displayName(raw: "Films", localized: nil) == "Films")
+    var report = FolderReport()
+    #expect(report.state(videos: 0, provider: false) == .empty)
+    #expect(report.state(videos: 0, provider: true) == .providerLocation)
+    report.otherFiles = 3
+    #expect(report.state(videos: 0, provider: false) == .noMatches)
+    #expect(report.state(videos: 1, provider: true) == .available)
+    report.skippedItems = 1
+    #expect(report.state(videos: 1, provider: false) == .partial)
+    #expect(report.state(videos: 0, provider: true) == .partial)
+}
+
+@Test func pickerAndScannerAgreeOnSubtitleTypes() {
+    #expect(Set(VideoFileFilter.subtitleExtensions) == ["srt","vtt","ass","ssa","sub"])
+    for ext in VideoFileFilter.subtitleExtensions {
+        #expect(VideoFileFilter.isSubtitle(name: "Caption.\(ext.uppercased())"))
+    }
+    #expect(!VideoFileFilter.isSubtitle(name: "Clip.mkv"))
+}

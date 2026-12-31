@@ -23,7 +23,7 @@ public struct DemoRoot: View {
             return DemoEngine(scene: DemoLibrary.names.firstIndex(of: title.name) ?? 0, duration: duration, failure: fail, ending: ending)
         }, makeSurface: { engine in
             AnyView(DemoScene(index: (engine as? DemoEngine)?.scene ?? 0))
-        }, brightness: $brightness, pickSubtitle: { nil }, setLandscape: { _ in }, haptic: { _ in })
+        }, brightness: $brightness, subtitlePicker: nil, setLandscape: { _ in }, haptic: { _ in })
     }
 
     private var actions: LibraryActions {

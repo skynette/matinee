@@ -7,18 +7,19 @@ public enum Haptic { case seek, fit }
     public let makeEngine: (VideoID) async throws -> any PlaybackEngine
     public let makeSurface: (any PlaybackEngine) -> AnyView
     public let brightness: Binding<Double>
-    public let pickSubtitle: () async -> URL?
+    public typealias SubtitlePicker = @MainActor (@escaping @MainActor (URL?) -> Void) -> AnyView
+    public let subtitlePicker: SubtitlePicker?
     public let setLandscape: (Bool) -> Void
     public let haptic: (Haptic) -> Void
 
     public init(makeEngine: @escaping (VideoID) async throws -> any PlaybackEngine,
                 makeSurface: @escaping (any PlaybackEngine) -> AnyView,
-                brightness: Binding<Double>, pickSubtitle: @escaping () async -> URL?,
+                brightness: Binding<Double>, subtitlePicker: SubtitlePicker?,
                 setLandscape: @escaping (Bool) -> Void, haptic: @escaping (Haptic) -> Void) {
         self.makeEngine = makeEngine
         self.makeSurface = makeSurface
         self.brightness = brightness
-        self.pickSubtitle = pickSubtitle
+        self.subtitlePicker = subtitlePicker
         self.setLandscape = setLandscape
         self.haptic = haptic
     }

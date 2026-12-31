@@ -71,9 +71,9 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
             let bridge = VideoDrawable(surface: surface, player: player)
             bridge.onState = { [weak self] available, active in
                 Task { @MainActor in
-                    guard let self, !closed else { return }
-                    snapshot.canPictureInPicture = available
-                    snapshot.inPictureInPicture = active
+                    guard let self, !self.closed else { return }
+                    self.snapshot.canPictureInPicture = available
+                    self.snapshot.inPictureInPicture = active
                 }
             }
             drawable = bridge

@@ -257,7 +257,7 @@ public struct DemoRoot: View { public init() }                 // runs with no a
 
 - [x] **Step 1: Demo data.** 3 invented shows with 2 seasons each, 8 invented films, 3 clips, 4 items part watched. Demo artwork is drawn in SwiftUI: a different composition of shapes, light and colour per title, good enough to judge the design. No photos and no downloads.
 - [x] **Step 2: Build tokens, components, Welcome and Home** to §8, motion included.
-- [ ] **Step 3: Show it in the iPhone preview.** Ask for a live preview of `DemoRoot`. Look at it at a small and a large iPhone size, scroll every row, press cards. Record what the preview cannot draw under "Preview limits found".
+- [x] **Step 3: Native iPhone review of `DemoRoot` (substitution).** The requested live preview was unavailable. Reviewed small and large layouts, rows and interactions in the simulator. See [Preview limits found](STATUS.md#preview-limits-found).
 - [x] **Step 4: Judge it as a designer would, and fix it.** Check: does the hero sell the title; is text readable over the brightest demo artwork; are rows aligned to the 16-point margin; does the next card peek in at the right edge; is amber used only where §8 allows; does anything flash or jump on load. Do at least two rounds.
 - [x] **Step 5: Add UI tests** `testHome`, `testWelcome` with launch arguments `-demo` and `-demo-empty`, with screenshots, and also Home at accessibility text size 3. Push, download, look, fix.
 - [x] **Step 6: Commit** `feat: home screen and design system`.
@@ -273,7 +273,7 @@ public struct DemoRoot: View { public init() }                 // runs with no a
 - [x] **Step 1: Search tests, then implement.** "cafe" finds "Café Nord". A word from an episode title finds its show. Titles starting with the query come before titles containing it. An empty query returns everything A to Z, ignoring "The".
 - [x] **Step 2: Build both screens** to §8. The main button label comes from `UpNext.action`. The zoom from poster to header must reverse cleanly when the page is swiped away halfway and then released.
 - [x] **Step 3: UI tests with screenshots:** `testShowDetails`, `testMovieDetails`, `testSearchNoResult`; mark an episode watched and assert the tick and the changed main button.
-- [ ] **Step 4: Preview, look, fix, commit** `feat: details and search`.
+- [x] **Step 4: Review in the native simulator, fix, commit** `feat: details and search`. Live preview unavailable as recorded in [Status](STATUS.md#preview-limits-found).
 
 ---
 
@@ -311,7 +311,7 @@ public enum NextEpisodeRule { public static func shouldOffer(position: Double, d
 - [x] **Step 1: Rule tests.** 3,600 s: no at 3,579, yes at 3,581. 300 s: no at 299, yes when ended. Duration 0: no unless ended.
 - [x] **Step 2: Build the player** to §8, driven only by `PlayerModel`, which owns the hide timer, the 5-second save, the stacked double-tap seek and the 8-second countdown. `PlayerModel` lives in Core so its tests run on Linux; its timers take an injected clock. Test that dragging the scrubber sends one seek on release, not one for every movement, and that the shown time follows the finger, not the engine, while dragging.
 - [x] **Step 3: UI tests with `-demo`, in landscape, with screenshots:** controls visible, controls hidden after 3 seconds, tracks sheet, next episode card, failure message with Close working.
-- [ ] **Step 4: Preview, look, fix, commit** `feat: player controls`.
+- [x] **Step 4: Review in the native simulator, fix, commit** `feat: player controls`. Live preview unavailable as recorded in [Status](STATUS.md#preview-limits-found).
 
 ---
 
@@ -383,5 +383,5 @@ public enum ScanDiff { public static func merge(old: [MediaFile], new: [MediaFil
 - [x] **Step 3: Every row of the §9 table** has either a test or a line in `docs/STATUS.md` saying why it needs a real iPhone.
 - [x] **Step 4: Fresh review.** Reread `docs/spec.md` from the top against the running screenshots, section by section. List every gap, then close them. Then review the whole diff for races around the player closing, unbalanced security-scope calls, main-thread file work and swallowed errors.
 - [x] **Step 5: README.** What it is, three simulator screenshots with demo data, how to build with Xcode, how to install the `.ipa` with a free Apple ID and that it expires after 7 days, the TMDB key, credits and licences.
-- [ ] **Step 6: Final run.** All three jobs green on the last commit. Download the `.ipa` and confirm its size and contents. Finish `docs/STATUS.md`, including a 10-minute check list for the owner's iPhone: 10-bit HEVC playback and heat, Picture in Picture, lock-screen controls, phone call during a film, a folder under "On My iPhone", an iCloud file, a large real library.
-- [ ] **Step 7: Open the pull request** to `main`: what it does, how it was checked with the run link, where to look closely (`VLCEngine`, `FolderSource`, `FilenameParser`), and what is still unconfirmed.
+- [x] **Step 6: Final run.** All three jobs green on the last commit. Download the `.ipa` and confirm its size and contents. Finish `docs/STATUS.md`, including a 10-minute check list for the owner's iPhone: 10-bit HEVC playback and heat, Picture in Picture, lock-screen controls, phone call during a film, a folder under "On My iPhone", an iCloud file, a large real library.
+- [x] **Step 7: Open the pull request** to `main`: what it does, how it was checked with the run link, where to look closely (`VLCEngine`, `FolderSource`, `FilenameParser`), and what is still unconfirmed.

@@ -42,11 +42,11 @@ import MatineeCore
         }
         let options = PHVideoRequestOptions()
         options.isNetworkAccessAllowed = true
-        options.progressHandler = { value, _, _, _ in Task { @MainActor in progress(value) } }
+        options.progressHandler = { @Sendable value, _, _, _ in Task { @MainActor in progress(value) } }
         defer { request = nil }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                request = PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { item, _ in
+                request = PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { @Sendable item, _ in
                     if let item { continuation.resume(returning: item) }
                     else { continuation.resume(throwing: PlaybackFailure.notDownloaded) }
                 }

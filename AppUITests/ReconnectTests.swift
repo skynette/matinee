@@ -4,7 +4,7 @@ final class ReconnectTests: XCTestCase {
     @MainActor func testProgressSurvivesMissingSource() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-fixtures", "-fresh"]
+        app.launchArguments = ["-fixtures", "-fresh", "-voice-over"]
         app.launch()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15))
         app.buttons["Play"].tap()
@@ -16,7 +16,7 @@ final class ReconnectTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         let label = card.label
         app.terminate()
-        app.launchArguments = ["-fixtures", "-fixtures-missing"]
+        app.launchArguments = ["-fixtures", "-fixtures-missing", "-voice-over"]
         app.launch()
         let reconnect = app.buttons["Reconnect"]
         XCTAssertTrue(reconnect.waitForExistence(timeout: 15))

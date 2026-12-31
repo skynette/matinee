@@ -16,7 +16,8 @@ final class DetailTests: XCTestCase {
         XCTAssertEqual(play.label, "Resume S1 E4")
         attachScreenshot("show-details")
         let episode = app.buttons["episode.S1 E4"]
-        for _ in 0..<3 where !episode.isHittable { app.swipeUp() }
+        for _ in 0..<3 where !episode.exists || !episode.isHittable { app.swipeUp() }
+        XCTAssertTrue(episode.waitForExistence(timeout: 5))
         episode.press(forDuration: 1)
         app.buttons["Mark as watched"].tap()
         XCTAssertEqual(episode.value as? String, "Watched")

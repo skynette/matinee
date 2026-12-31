@@ -117,7 +117,7 @@ final class PlaybackTests: XCTestCase {
         let previous = Int(time.label.suffix(2)) ?? 0
         XCTAssertGreaterThanOrEqual(previous, 12)
         app.terminate()
-        app.launchArguments = ["-fixtures"]
+        app.launchArguments = ["-fixtures", "-voice-over"]
         app.launch()
         let card = app.buttons["continue.Night Harbor"]
         XCTAssertTrue(card.waitForExistence(timeout: 15))
@@ -126,7 +126,9 @@ final class PlaybackTests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 12))
         sleep(1)
         showControls(app)
+        XCTAssertTrue(time.waitForExistence(timeout: 5))
         let resumed = Int(time.label.suffix(2)) ?? 0
+        XCTAssertGreaterThan(resumed, 0)
         XCTAssertLessThanOrEqual(abs(resumed - previous), 9)
     }
 }

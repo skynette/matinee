@@ -14,7 +14,7 @@
 | 6. Home | Native checks passed, live preview unavailable | 3810034, efe6350 | Reviewed runs 52878319252 and 52879732080 including Welcome, Home, compact 375 × 667 bounds, large text, rows, clips and MKV. Moved poster titles onto darker area. |
 | 7. Details and Search | Native checks passed | 7b26aeb | 18 Core tests. Run 52884845037 passed all three Details and Search tests. |
 | 8. Player controls | Native checks passed | 354073d | 20 Core tests. Reviewed landscape player, hidden controls, tracks, next episode and failure in 52884845037. |
-| 9. Playback engines | Native checks pending | 2cb1f2a | Added fixture tests for tracks, subtitles, episode transition, broken files and termination. |
+| 9. Playback engines | Done | 2cb1f2a, 75eb1a7 | Run 52903397452 shows the second subtitle after seeking and during continuous playback, episode two playing, external subtitles and the broken file screen. Resume passed in 52890550556. Rechecking after a launch timeout and hidden controls. |
 | 10. Folders and Photos | Done | 1d01beb | ScanDiff and native reconnect, empty folder, deleted file and relaunch passed on 52890550556. |
 | 11. Video artwork | Done | d828bde | Reviewed the frame from local-artwork in 52890550556. Both colour checks passed. |
 | 12. Settings and About | Done | a330ab2, 5e6e9ce | Keychain, controls, notices and source removal. Run 52884845037 rendered the 1024 px icon with CoreGraphics. Checked the original, a 60 px thumbnail and the Settings, About and source removal screenshots. Both Settings tests passed. |
@@ -65,6 +65,8 @@
 This machine lacks the managed SwiftUI preview compiler volume and exposes only SSH. Use the same DemoRoot in simulator tests for small and large iPhones. Live preview remains unverified.
 
 ## Known problems
+
+Run 52903397452 timed out on the first six simulator launches while acquiring background assertions. Wait for simulator boot after resolving dependencies and use the booted device for the suite. Preserve VoiceOver controls when checking elapsed time after termination. Keep ordinary auto-hide coverage in PlayerTests. Use sendable Photos callbacks to isolate background deliveries from the main actor and the frame request actor.
 
 Run 52900477169 confirmed the MKV subtitle on continuous playback and a skipped cue on direct seek. The cue starts at 10 s and precedes the 10.417 s keyframe. Read indexed UTF-8 cues that span the last video keyframe and finish them at their own end time. Leave other subtitle rendering with the player. Core now passes 25 tests, including the original file and broken MKV. The attached subtitle selection needs asynchronous verification. Wait for the missing-file screen to finish closing before checking Home. Recheck offscreen contrast and Dynamic Type using stable stacks and native scroll visibility.
 

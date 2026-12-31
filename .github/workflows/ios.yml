@@ -57,7 +57,8 @@ jobs:
           set -eo pipefail
           mkdir -p build
           simulator=$(scripts/pick-simulator.sh)
-          xcodebuild test -project Matinee.xcodeproj -scheme Matinee \
+          xcrun simctl bootstatus "$simulator" -b
+          xcodebuild test -project Matinee.xcodeproj -scheme Matinee -parallel-testing-enabled NO \
             -destination "platform=iOS Simulator,id=$simulator,arch=arm64" \
             -clonedSourcePackagesDirPath SourcePackages \
             -resultBundlePath build/Test.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 \

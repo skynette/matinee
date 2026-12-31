@@ -324,13 +324,13 @@ public enum NextEpisodeRule { public static func shouldOffer(position: Double, d
 - [x] **Step 1: `VLCEngine`.** One `VLCMediaPlayer` per engine. `timeChangeUpdateInterval = 0.25` before `play()`. Start position is applied once, after the first `playing` state. Attached subtitles are added after playing starts. `ended` is reported only when the player stops, we did not ask it to, and the last position is within 2 seconds or 2% of the length. Anything else that stops, or `error`, or no `playing` state within 10 seconds, is `failed(.unreadable)`. `close()` stops the player and lets go of the drawable, off the main thread if stopping blocks.
 - [x] **Step 2: `SystemEngine`** on AVPlayer, with audible and legible media selection groups as tracks.
 - [x] **Step 3: `AudioSession`:** §10, including interruptions, unplugged headphones, and lock-screen controls through `MPRemoteCommandCenter` and `MPNowPlayingInfoCenter`. Remove the command targets on close.
-- [ ] **Step 4: UI tests on real fixtures**, launch argument `-fixtures` (copies `Fixtures/` into Documents and adds it as a source):
+- [x] **Step 4: UI tests on real fixtures**, launch argument `-fixtures` (copies `Fixtures/` into Documents and adds it as a source):
   - S01E01: plays; the tracks sheet lists two audio tracks and one subtitle track; choosing Japanese moves the tick; choosing the subtitle and seeking to 12 s gives a screenshot reading "Fixture subtitle two".
   - Seek to 25 s: the next episode card for S01E02 appears at the end, and S01E02 then plays.
   - `The.Long.Field`: the outside `.srt` is listed.
   - **`Broken.Reel.2020.mkv`: the message from §9 appears within 12 s, and Close returns to Details.**
   - **Play to about 12 s, wait 6 s, terminate the app, launch again: Continue Watching shows the episode and it resumes within 9 s of where it was.**
-- [ ] **Step 5: Look at the screenshots, fix, commit** `feat: play with VLCKit and AVPlayer`.
+- [x] **Step 5: Look at the screenshots, fix, commit** `feat: play with VLCKit and AVPlayer`.
 
 ---
 

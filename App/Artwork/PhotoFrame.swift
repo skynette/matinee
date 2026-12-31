@@ -23,7 +23,7 @@ actor PhotoFrame {
                 }
                 let options = PHVideoRequestOptions()
                 options.isNetworkAccessAllowed = false
-                request = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { video, _, _ in
+                request = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { @Sendable video, _, _ in
                     Task { await self.extract(video, asset: asset, width: width) }
                 }
             }
@@ -60,7 +60,7 @@ actor PhotoFrame {
         options.isNetworkAccessAllowed = true
         request = PHImageManager.default().requestImage(for: asset,
             targetSize: CGSize(width: width, height: width), contentMode: .aspectFit,
-            options: options) { image, _ in
+            options: options) { @Sendable image, _ in
                 let result = image?.cgImage
                 Task { await self.finish(result) }
             }

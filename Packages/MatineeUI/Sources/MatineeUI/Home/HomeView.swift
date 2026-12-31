@@ -46,7 +46,7 @@ struct HomeView: View {
             }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 32 } action: { _, next in scrolled = next }
             .refreshable { await actions.rescan() }
-            .clipped().ignoresSafeArea(edges: .top)
+            .clipped().padding(.bottom, 1).ignoresSafeArea(edges: .top)
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
                     Beam().frame(width: 32, height: 28)

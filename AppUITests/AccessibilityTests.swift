@@ -19,7 +19,7 @@ final class AccessibilityTests: XCTestCase {
         try app.performAccessibilityAudit()
         app.buttons["Close"].tap()
         app.tabBars.buttons["Search"].tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.textFields["search.query"].waitForExistence(timeout: 6))
         try app.performAccessibilityAudit()
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Remove Movies"].waitForExistence(timeout: 6))

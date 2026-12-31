@@ -37,10 +37,24 @@ enum DemoLibrary {
         let episodes = ["Low Tide", "The Lamp Pt 2", "Windward", "Slack Water", "Soundings", "The Return",
                         "Crossing", "Red Sky", "The Empty Pier", "The Signal", "Flood Tide", "First Light"]
         let stories = [
-            "When the lighthouse goes dark for the first time in a century, a ferry captain returns to the island she left behind. Among the stranded passengers is the one person who knows what happened to her brother.",
+            "When the lighthouse goes dark, a ferry captain returns home. A stranded passenger knows why her brother vanished.",
             "A roadside café opens only after midnight, bringing strangers together under the northern lights.",
             "A radio operator hears a familiar voice broadcasting from an abandoned outpost beyond the dunes.",
             "Two sisters follow a trail of handwritten notes across the fields of their childhood home."
+        ]
+        let summaries = [
+            "An unlit beacon leaves a night ferry stranded in the fog.",
+            "A forgotten logbook puts the captain on a new course.",
+            "The crew follows a strange signal into a summer storm.",
+            "A diver finds a photograph beneath the pier.",
+            "Old friends compare two very different charts of the bay.",
+            "A boat missing for years sails back into the harbour.",
+            "A stranger boards the first ferry of the season.",
+            "The captain turns back when a distress flare lights the sky.",
+            "A witness comes forward as the tide turns.",
+            "Three notes on the radio lead the crew to an empty cove.",
+            "The islanders gather on the quay as the water rises.",
+            "At sunrise the captain must decide who to trust."
         ]
         for i in library.titles.indices {
             guard let index = names.firstIndex(of: library.titles[i].name) else { continue }
@@ -50,7 +64,7 @@ enum DemoLibrary {
                 for s in seasons.indices {
                     for e in seasons[s].episodes.indices {
                         seasons[s].episodes[e].title = episodes[s * 6 + e]
-                        seasons[s].episodes[e].overview = stories[(s + e) % stories.count]
+                        seasons[s].episodes[e].overview = summaries[s * 6 + e]
                     }
                 }
                 library.titles[i].content = .show(seasons)

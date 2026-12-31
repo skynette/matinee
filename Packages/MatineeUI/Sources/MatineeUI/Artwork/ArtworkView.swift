@@ -18,6 +18,7 @@ struct ArtworkView: View {
         let request: ArtworkRequest
         let revision: Int
     }
+    @Environment(\.dynamicTypeSize) private var type
     @Environment(\.artworkRevision) private var revision
     let title: Title
     let request: ArtworkRequest
@@ -48,11 +49,16 @@ struct ArtworkView: View {
                     ZStack(alignment: .bottomLeading) {
                         LinearGradient(colors: [.clear, .clear, .black.opacity(0.92)],
                                        startPoint: .top, endPoint: .bottom)
-                        Text(title.name).font(TypeScale.card.weight(.heavy))
-                            .multilineTextAlignment(.leading).lineLimit(3)
-                            .foregroundStyle(Color.paper).padding(8)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.surface)
+                        // Draw lettering as part of the poster. The enclosing link reads the full title.
+                        Canvas { context, size in
+                            let label = context.resolve(Text(title.name).font(TypeScale.card.weight(.heavy))
+                                .foregroundColor(.paper))
+                            let limit = CGSize(width: max(1, size.width - 16), height: size.height * 0.74)
+                            let height = min(limit.height, ceil(label.measure(in: limit).height))
+                            let panel = CGRect(x: 0, y: size.height - height - 16, width: size.width, height: height + 16)
+                            context.fill(Path(panel), with: .color(.surface))
+                            context.draw(label, in: panel.insetBy(dx: 8, dy: 8))
+                        }.id(type)
                     }
                 }
             }

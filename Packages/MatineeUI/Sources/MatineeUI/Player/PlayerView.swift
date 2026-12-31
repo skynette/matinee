@@ -45,7 +45,7 @@ struct PlayerView: View {
     let rescan: () -> Void
     @ReducedMotion private var reduced: Bool
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @Environment(\.dynamicTypeSize) private var type
+    @State private var viewportWidth: CGFloat = 0
     @State private var fill = false
     @State private var volume = 1.0
     @State private var dragBase: Double?
@@ -74,7 +74,13 @@ struct PlayerView: View {
             }
         }
         .animation(Motion.fade, value: model.controls)
-        .onChange(of: voiceOver, initial: true) { _, value in model.voiceOver = value }
+        .onChange(of: voiceOver, initial: true) { _, value in
+            #if DEBUG
+            model.voiceOver = value || ProcessInfo.processInfo.arguments.contains("-voice-over")
+            #else
+            model.voiceOver = value
+            #endif
+        }
         .sheet(item: $model.sheet) { sheet in
             VStack {
                 Button("Done") { model.sheet = nil }.frame(minWidth: 64, minHeight: 44)
@@ -162,32 +168,34 @@ struct PlayerView: View {
                 Spacer()
                 VStack(spacing: 0) {
                     Scrubber(model: model)
-                    HStack {
-                        Button { model.sheet = .speed } label: {
-                            Label("Speed", systemImage: "speedometer").frame(minWidth: 44, minHeight: 44)
-                        }.accessibilityLabel("Speed")
-                        Spacer()
-                        Button { model.sheet = .tracks } label: {
-                            Label("Audio & subtitles", systemImage: "captions.bubble")
-                                .frame(minWidth: 44, minHeight: 44)
-                        }.accessibilityLabel("Audio & subtitles")
-                        Spacer()
-                        if next != nil {
-                            Button { model.advance() } label: {
-                                Label("Next episode", systemImage: "forward.end.fill").frame(minWidth: 44, minHeight: 44)
-                            }.accessibilityLabel("Next episode")
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 12) {
+                            Button { model.sheet = .speed } label: {
+                                Label("Speed", systemImage: "speedometer").frame(minWidth: 44, minHeight: 44)
+                            }.accessibilityLabel("Speed")
+                            Spacer()
+                            Button { model.sheet = .tracks } label: {
+                                Label("Audio & subtitles", systemImage: "captions.bubble")
+                                    .frame(minWidth: 44, minHeight: 44)
+                            }.accessibilityLabel("Audio & subtitles")
+                            Spacer()
+                            if next != nil {
+                                Button { model.advance() } label: {
+                                    Label("Next episode", systemImage: "forward.end.fill").frame(minWidth: 44, minHeight: 44)
+                                }.accessibilityLabel("Next episode")
+                            }
                         }
-                    }.font(TypeScale.card).labelStyle(PlayerLabelStyle(compact: type.isAccessibilitySize))
+                        .font(TypeScale.card)
+                        .foregroundStyle(Color.paper)
+                        .padding(.horizontal, 8)
+                        .frame(minWidth: max(0, viewportWidth - 32))
+                    }
+                    .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                    .fixedSize(horizontal: false, vertical: true)
                     .background(Color.ink, in: RoundedRectangle(cornerRadius: 12))
                 }.transition(transition(1))
             }.padding(.horizontal, 16)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
         }
-    }
-}
-
-private struct PlayerLabelStyle: LabelStyle {
-    let compact: Bool
-    func makeBody(configuration: Configuration) -> some View {
-        HStack { configuration.icon; if !compact { configuration.title } }
     }
 }

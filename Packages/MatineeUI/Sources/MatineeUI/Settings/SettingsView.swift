@@ -83,7 +83,7 @@ struct SettingsView: View {
                 NavigationLink("About") { AboutView() }
             }.listRowBackground(Color.surface)
         }
-        .formStyle(.grouped).scrollContentBackground(.hidden).background(Color.ink)
+        .padding(.bottom, 1).formStyle(.grouped).scrollContentBackground(.hidden).background(Color.ink)
         .navigationTitle("Settings")
         .alert("Remove \(removing?.name ?? "source")?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { source in
@@ -96,13 +96,12 @@ struct SettingsView: View {
         _ label: String, path: WritableKeyPath<AppSettings, Value>,
         @ViewBuilder options: () -> Options
     ) -> some View {
-        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-        return layout {
-            Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
-            if !type.isAccessibilitySize { Spacer() }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.headline).fixedSize(horizontal: false, vertical: true)
             Picker(label, selection: binding(path)) { options() }
                 .pickerStyle(.menu).labelsHidden().accessibilityLabel(label)
-        }
+                .frame(minHeight: 44)
+        }.padding(.vertical, 4)
     }
 
     private func language(_ label: String, path: WritableKeyPath<AppSettings, String>, fallback: String) -> some View {

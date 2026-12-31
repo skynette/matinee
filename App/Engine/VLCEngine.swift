@@ -180,7 +180,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
                 player.deselectAllTextTracks()
             } else if let id = matching(value.subtitles, settings.subtitleLanguage) {
                 choseText = true
-                text.first { $0.trackId == id }?.isSelectedExclusively = true
+                if let track = text.first(where: { $0.trackId == id }) { player.selectTextTracks([track]) }
             }
         }
     }
@@ -203,7 +203,9 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     }
     func selectSubtitle(_ id: String?) {
         choseText = true
-        if let id { player.textTracks.first { $0.trackId == id }?.isSelectedExclusively = true }
+        if let id, let track = player.textTracks.first(where: { $0.trackId == id }) {
+            player.selectTextTracks([track])
+        }
         else { player.deselectAllTextTracks() }
         snapshot.selectedSubtitle = id
         let track = snapshot.subtitles.first { $0.id == id }

@@ -66,6 +66,8 @@ This machine lacks the managed SwiftUI preview compiler volume and exposes only 
 
 ## Known problems
 
+Run 52894077969 confirmed rotation and selecting Japanese and English. At 15 s the expected caption was missing despite the tick. Use the VLCKit text track list API, recheck selection after playback and compare a direct seek with playing through the cue. Rotation let controls hide during XCTest taps. Test next, resume and outside subtitles with VoiceOver controls kept open, preserving the regular hide tests. Audit round two improved player contrast. Give poster text its own panel, use a scalable search field, fit action labels by scrolling and keep content clear of the tab bar.
+
 Run 52890550556 reached the simulator and passed 20 of 23 tests. Verified real playback, the corrupt file alert, external English subtitle, Japanese and subtitle checkmarks, resume after termination and episode advancement in the recording. The next episode title hid during rotation. Reveal controls to check the second episode and distinguish the player Play control from Home. Address contrast, clipping and scaling reported by the five audits. Retest and inspect the actual subtitles.
 
 ## Earlier diagnostics

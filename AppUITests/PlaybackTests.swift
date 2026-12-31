@@ -1,10 +1,11 @@
 import XCTest
 
 final class PlaybackTests: XCTestCase {
-    @MainActor private func launch() -> XCUIApplication {
+    @MainActor private func launch(voiceOver: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-fixtures", "-fresh"]
+        if voiceOver { app.launchArguments.append("-voice-over") }
         app.launch()
         XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 20))
         return app
@@ -49,10 +50,21 @@ final class PlaybackTests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         sleep(2)
         attachScreenshot("fixture-subtitle-two")
+        showControls(app)
+        app.buttons["Pause"].tap()
+        app.buttons["Audio & subtitles"].tap()
+        XCTAssertTrue(japanese.waitForExistence(timeout: 5))
+        XCTAssertTrue(japanese.isSelected)
+        XCTAssertTrue(subtitles.isSelected)
+        app.buttons["Done"].tap()
+        seek(app, seconds: 8)
+        app.buttons["player.play"].tap()
+        sleep(5)
+        attachScreenshot("fixture-subtitle-through-cue")
     }
 
     @MainActor func testNextEpisode() {
-        let app = launch()
+        let app = launch(voiceOver: true)
         start(app)
         seek(app, seconds: 25)
         XCTAssertTrue(app.buttons["Watch credits"].waitForExistence(timeout: 12))
@@ -68,13 +80,14 @@ final class PlaybackTests: XCTestCase {
     }
 
     @MainActor func testExternalSubtitle() {
-        let app = launch()
+        let app = launch(voiceOver: true)
         app.buttons["Movies"].tap()
         start(app)
         showControls(app)
         app.buttons["Audio & subtitles"].tap()
-        let options = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'English' OR label CONTAINS 'Long.Field' OR label CONTAINS 'Track'"))
-        XCTAssertTrue(options.firstMatch.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["English"].waitForExistence(timeout: 6))
+        app.buttons["English"].tap()
+        XCTAssertTrue(app.buttons["English"].isSelected)
         attachScreenshot("external-subtitle")
     }
 
@@ -92,7 +105,7 @@ final class PlaybackTests: XCTestCase {
     }
 
     @MainActor func testResumeAfterTermination() {
-        let app = launch()
+        let app = launch(voiceOver: true)
         start(app)
         seek(app, seconds: 12)
         sleep(6)

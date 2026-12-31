@@ -37,7 +37,7 @@ final class DetailTests: XCTestCase {
     @MainActor func testSearchNoResult() {
         let app = demo()
         app.tabBars.buttons["Search"].tap()
-        let field = app.searchFields.firstMatch
+        let field = app.textFields["search.query"]
         XCTAssertTrue(field.waitForExistence(timeout: 8))
         attachScreenshot("search")
         field.tap()

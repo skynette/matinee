@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700">
+  <defs><linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="271" y1="-2" x2="400" y2="700"><stop offset="0%" stop-color="#FFEFAB"/><stop offset="33%" stop-color="#FFBD33"/><stop offset="62%" stop-color="#FF8820"/><stop offset="82%" stop-color="#FF5536"/><stop offset="100%" stop-color="#FA304E"/></linearGradient></defs>
+  <path fill="url(#sun)" fill-rule="evenodd" d="M27 484 C10 443 0 398 0 350 C0 157 157 0 350 0 C543 0 700 157 700 350 C700 398 690 443 673 484 Z M256 158 C256 123 283 107 316 126 L526 245 C560 264 560 294 526 313 L316 432 C283 451 256 435 256 400 Z M46 524 L654 524 C640 548 624 570 605 590 L95 590 C76 570 60 548 46 524 Z M140 630 L560 630 C502 674 429 700 350 700 C271 700 198 674 140 630 Z"/>
+</svg>

@@ -158,7 +158,7 @@ Dark only. Quiet, cinematic, artwork first. The layout habits come from streamin
 - Spacing: 4, 8, 12, 16, 24, 32. Page margin 16. Card gap 10. Row gap 28.
 - Corners: posters 8, wide cards 10, sheets 24, buttons 10.
 - The main Play button is `text` colour with `ink` label, full width on the detail page.
-- Icon: a warm amber beam widening from the left across a dark square, cut by a play triangle. Drawn in code as vector shapes and exported at 1024 px. No letters.
+- Icon: an amber sun with a rounded play cutout and two coral reflections on a dark square. Drawn in code as vector shapes and exported at 1024 px. No letters.
 
 ### Artwork when there is no poster
 

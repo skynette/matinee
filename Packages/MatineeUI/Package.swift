@@ -6,5 +6,5 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [.library(name: "MatineeUI", targets: ["MatineeUI"])],
     dependencies: [.package(path: "../MatineeCore")],
-    targets: [.target(name: "MatineeUI", dependencies: ["MatineeCore"])]
+    targets: [.target(name: "MatineeUI", dependencies: ["MatineeCore"], resources: [.process("Resources")])]
 )

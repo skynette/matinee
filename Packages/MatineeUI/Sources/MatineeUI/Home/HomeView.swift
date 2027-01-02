@@ -49,7 +49,7 @@ struct HomeView: View {
             .clipped().padding(.bottom, 1).ignoresSafeArea(edges: .top)
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
-                    Beam().frame(width: 32, height: 28)
+                    MatineeMark().frame(width: 28, height: 28)
                     if !type.isAccessibilitySize { Text(Brand.name).font(TypeScale.heading) }
                     Spacer(minLength: 0)
                     Chip(name: "Shows", selected: filter == .shows) { toggle(.shows) }

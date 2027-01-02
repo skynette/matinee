@@ -6,7 +6,7 @@ struct WelcomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Beam().frame(width: 72).padding(.top, 60)
+                MatineeMark().frame(width: 72).padding(.top, 60)
                 Text(Brand.name).font(TypeScale.hero)
                 Text("Watch the videos you already have, right where they are.")
                     .font(.title2.bold()).multilineTextAlignment(.center)

@@ -23,21 +23,12 @@ enum TypeScale {
     static let small = Font.footnote
 }
 
-struct Beam: View {
+struct MatineeMark: View {
     var body: some View {
-        GeometryReader { g in
-            let w = g.size.width, h = g.size.height
-            Path { p in
-                p.move(to: CGPoint(x: 0, y: h * 0.36))
-                p.addLine(to: CGPoint(x: w, y: 0))
-                p.addLine(to: CGPoint(x: w, y: h))
-                p.addLine(to: CGPoint(x: 0, y: h * 0.64))
-                p.closeSubpath()
-                p.move(to: CGPoint(x: w * 0.45, y: h * 0.29))
-                p.addLine(to: CGPoint(x: w * 0.8, y: h * 0.5))
-                p.addLine(to: CGPoint(x: w * 0.45, y: h * 0.71))
-                p.closeSubpath()
-            }.fill(Color.amber, style: FillStyle(eoFill: true))
-        }.aspectRatio(1.15, contentMode: .fit).accessibilityHidden(true)
+        Image("MatineeMark", bundle: .module)
+            .renderingMode(.original)
+            .resizable()
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityHidden(true)
     }
 }

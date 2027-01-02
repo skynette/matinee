@@ -6,6 +6,10 @@ All 13 implementation tasks are on `feat/v1`. [Pull request #1](https://github.c
 
 The [PR checks](https://github.com/skynette/matinee/pull/1/checks) track subsequent pushes, including this documentation and the three README screenshots. Use the run matching the current head for downloads. The IPA needs signing. See the [README](../README.md) for installation.
 
+## Logo redesign
+
+The new mark is a setting sun with a play cutout and two reflections. Keep the full icon opaque and the in-app mark transparent. Both share the paths and gradient in `scripts/make-icon.swift`. Run `swift scripts/make-icon.swift` from the repository root on a Mac to regenerate both. Pass `--svg` to export the full icon to standard output instead of writing the PNG. Check the raster at 1024, 180, 60 and 28 px and inspect Welcome, Home and About on the PR head. The separate launch film adds no startup work or video assets to the app.
+
 ## Device feedback and follow-up
 
 The installed v1 build played MKV and MP4, restored PiP for folder and limited Photos playback, resumed, changed speed selection, and supported manual next, cancelling the countdown and marking episodes. Large embedded captions were visibly larger than Medium. The owner removed the temporary Photos source and revoked access. Keep tests independent of that library.
@@ -17,6 +21,8 @@ An empty provider root and slow picker were observed. The precise provider behav
 Local checks passed for 31 Core tests. Run 52933236236 found the missing Home notice case at the SwiftUI boundary. The Core tests now exercise that mapping directly. New simulator checks cover Files presentation, cancellation and real SRT selection, including a local AVPlayer item using the Photos playback path. Also check search clearing, large text, season switching, the actions menu, subtitle size after a direct seek, a provider root and 1.5× clock speed. Confirm native results on the PR head before installing. On the phone retest Files with a real provider, the caption layout and labels on the original material, picker responsiveness, touch-only search clearing and native accessibility settings.
 
 Run 52937712513 passed 28 of 32 UI tests. Reviewed the screenshots and four failure recordings. Two successive clears reset the text and grid. Season switching, visible watched actions, Japanese audio selection, accessible sizes, all five audits and both caption sizes passed. Files opened for MKV, but the imported track stayed off. Only the document picker delegate now completes a pick. Confirm the new track even while paused and show its filename. Use the applied rate event to update the speed tick after the clock test measured 1.5× but the menu still showed 1×. The folder test needs to navigate back to Cancel and the AVPlayer test needs to handle controls fading during rotation.
+
+[Run 52941607939](https://github.com/skynette/matinee/actions/runs/52941607939) verified the feedback fixes on `2545dc8`. All 31 Core and 32 simulator tests passed. Reviewed all 49 screenshots, including the imported SRT in both players, and verified the unsigned device archive.
 
 ## Tasks
 

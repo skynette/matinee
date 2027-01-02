@@ -34,6 +34,20 @@ final class HomeTests: XCTestCase {
         let choose = app.buttons["Choose a folder"]
         XCTAssertTrue(choose.waitForExistence(timeout: 10))
         attachScreenshot("welcome")
+        // Welcome is otherwise monochrome. Detect missing package resources
+        // and accidental template tinting without relying on screen coordinates.
+        let image = XCUIScreen.main.screenshot().image.cgImage
+        var pixels = [UInt8](repeating: 0, count: 160 * 320 * 4)
+        pixels.withUnsafeMutableBytes { bytes in
+            if let image, let context = CGContext(data: bytes.baseAddress, width: 160, height: 320,
+                    bitsPerComponent: 8, bytesPerRow: 640, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                context.draw(image, in: CGRect(x: 0, y: 0, width: 160, height: 320))
+            }
+        }
+        let indices = stride(from: 0, to: pixels.count, by: 4)
+        XCTAssertTrue(indices.contains { pixels[$0] > 220 && pixels[$0+1] > 150 && pixels[$0+2] < 115 }, "Golden sun")
+        XCTAssertTrue(indices.contains { pixels[$0] > 215 && pixels[$0+1] < 120 && pixels[$0+2] < 115 }, "Coral reflections")
         choose.tap()
         XCTAssertTrue(app.staticTexts["hero.title"].waitForExistence(timeout: 5))
     }

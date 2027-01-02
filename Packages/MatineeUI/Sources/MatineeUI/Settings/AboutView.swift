@@ -4,7 +4,7 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Beam().frame(width: 56)
+                MatineeMark().frame(width: 56)
                 Text(Brand.name).font(TypeScale.hero)
                 Text("The app is released under the MIT License.")
                 Text("Video playback uses VLCKit by VideoLAN, an unmodified dynamic framework licensed under LGPL 2.1 or later.")
